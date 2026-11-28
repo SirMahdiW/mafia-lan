@@ -7,6 +7,10 @@
 
 ## [Unreleased]
 
+---
+
+## [2.2.0] — 2026-11-28
+
 ### افزوده
 - **۷۱ صدای گویندهٔ جدید** (`audio/01.mp3` تا `audio/72.mp3`) با ElevenLabs — صدای «Mard»، مدل Eleven v4، افکت فضای Street؛
   متن‌ها به زبان محاوره‌ای و با اِعراب در `tools/narrator_lines.json` ثبت شده‌اند.
