@@ -375,39 +375,51 @@
  "audio_numbered": [
   {
    "slot": "01",
-   "resource": "shab_mishe",
+   "resource": "narrator_01",
+   "text": "شَب شُد... هَمه چِشماشونو بِبَندَن.",
+   "source": "ElevenLabs (Mard voice, Eleven v4)",
    "file": "audio/01.mp3",
-   "bytes": 95792
+   "bytes": 98439
   },
   {
    "slot": "02",
-   "resource": "begin_night",
+   "resource": "narrator_02",
+   "text": "شَبِ مُعارِفه‌ست... هَمه چِشماشونو بِبَندَن.",
+   "source": "ElevenLabs (Mard voice, Eleven v4)",
    "file": "audio/02.mp3",
-   "bytes": 52928
+   "bytes": 110977
   },
   {
    "slot": "03",
-   "resource": "day_audio",
+   "resource": "narrator_03",
+   "text": "روز شُد. هَمه چِشماشونو باز کُنَن.",
+   "source": "ElevenLabs (Mard voice, Eleven v4)",
    "file": "audio/03.mp3",
-   "bytes": 106813
+   "bytes": 97185
   },
   {
    "slot": "04",
-   "resource": "kick_from_game",
+   "resource": "narrator_04",
+   "text": "دیشَب یه نَفَر از بازی بیرون رَفت.",
+   "source": "ElevenLabs (Mard voice, Eleven v4)",
    "file": "audio/04.mp3",
-   "bytes": 39377
+   "bytes": 76530
   },
   {
    "slot": "05",
-   "resource": "kick_from_game",
+   "resource": "narrator_05",
+   "text": "دیشَب چَند نَفَر از بازی بیرون رَفتَن.",
+   "source": "ElevenLabs (Mard voice, Eleven v4)",
    "file": "audio/05.mp3",
-   "bytes": 39377
+   "bytes": 94677
   },
   {
    "slot": "06",
-   "resource": "ding",
+   "resource": "narrator_06",
+   "text": "دیشَب هیچکی از بازی بیرون نَرَفت.",
+   "source": "ElevenLabs (Mard voice, Eleven v4)",
    "file": "audio/06.mp3",
-   "bytes": 93229
+   "bytes": 77784
   },
   {
    "slot": "07",
@@ -417,63 +429,523 @@
   },
   {
    "slot": "08",
-   "resource": "mafia_bidar_shan",
+   "resource": "narrator_08",
+   "text": "مافیا بیدار شَن.",
+   "source": "ElevenLabs (Mard voice, Eleven v4)",
    "file": "audio/08.mp3",
-   "bytes": 51289
+   "bytes": 80466
   },
   {
    "slot": "09",
-   "resource": "mafia_bekhaban",
+   "resource": "narrator_09",
+   "text": "مافیا بِخوابَن.",
+   "source": "ElevenLabs (Mard voice, Eleven v4)",
    "file": "audio/09.mp3",
-   "bytes": 56305
+   "bytes": 77959
   },
   {
    "slot": "10",
-   "resource": "doctor",
+   "resource": "narrator_10",
+   "text": "دُکتُر بیدار شِه.",
+   "source": "ElevenLabs (Mard voice, Eleven v4)",
    "file": "audio/10.mp3",
-   "bytes": 36870
+   "bytes": 82974
   },
   {
    "slot": "11",
-   "resource": "doctor",
+   "resource": "narrator_11",
+   "text": "دُکتُر بِخوابه.",
+   "source": "ElevenLabs (Mard voice, Eleven v4)",
    "file": "audio/11.mp3",
-   "bytes": 36870
+   "bytes": 77959
   },
   {
    "slot": "12",
-   "resource": "karagah",
+   "resource": "narrator_12",
+   "text": "کارآگاه بیدار شِه.",
+   "source": "ElevenLabs (Mard voice, Eleven v4)",
    "file": "audio/12.mp3",
-   "bytes": 36870
+   "bytes": 87990
   },
   {
    "slot": "13",
-   "resource": "karagah",
+   "resource": "narrator_13",
+   "text": "کارآگاه بِخوابه.",
+   "source": "ElevenLabs (Mard voice, Eleven v4)",
    "file": "audio/13.mp3",
-   "bytes": 36870
+   "bytes": 62319
   },
   {
    "slot": "14",
-   "resource": "sniper",
+   "resource": "narrator_14",
+   "text": "تیرانداز بیدار شِه.",
+   "source": "ElevenLabs (Mard voice, Eleven v4)",
    "file": "audio/14.mp3",
-   "bytes": 46274
+   "bytes": 86736
   },
   {
    "slot": "15",
-   "resource": "sniper",
+   "resource": "narrator_15",
+   "text": "تیرانداز بِخوابه.",
+   "source": "ElevenLabs (Mard voice, Eleven v4)",
    "file": "audio/15.mp3",
-   "bytes": 46274
+   "bytes": 79212
   },
   {
    "slot": "16",
-   "resource": "black_smith",
+   "resource": "narrator_16",
+   "text": "حِرفه‌ای بیدار شِه.",
+   "source": "ElevenLabs (Mard voice, Eleven v4)",
    "file": "audio/16.mp3",
-   "bytes": 41885
+   "bytes": 81720
   },
   {
    "slot": "17",
-   "resource": "black_smith",
+   "resource": "narrator_17",
+   "text": "حِرفه‌ای بِخوابه.",
+   "source": "ElevenLabs (Mard voice, Eleven v4)",
    "file": "audio/17.mp3",
-   "bytes": 41885
+   "bytes": 80466
+  },
+  {
+   "slot": "18",
+   "resource": "narrator_18",
+   "text": "زِرِه‌پوش بیدار شِه.",
+   "source": "ElevenLabs (Mard voice, Eleven v4)",
+   "file": "audio/18.mp3",
+   "bytes": 82974
+  },
+  {
+   "slot": "19",
+   "resource": "narrator_19",
+   "text": "زِرِه‌پوش بِخوابه.",
+   "source": "ElevenLabs (Mard voice, Eleven v4)",
+   "file": "audio/19.mp3",
+   "bytes": 77959
+  },
+  {
+   "slot": "20",
+   "resource": "narrator_20",
+   "text": "مُحافِظ بیدار شِه.",
+   "source": "ElevenLabs (Mard voice, Eleven v4)",
+   "file": "audio/20.mp3",
+   "bytes": 86736
+  },
+  {
+   "slot": "21",
+   "resource": "narrator_21",
+   "text": "مُحافِظ بِخوابه.",
+   "source": "ElevenLabs (Mard voice, Eleven v4)",
+   "file": "audio/21.mp3",
+   "bytes": 81720
+  },
+  {
+   "slot": "22",
+   "resource": "narrator_22",
+   "text": "فِرِشتِه‌یِ نِجات بیدار شِه.",
+   "source": "ElevenLabs (Mard voice, Eleven v4)",
+   "file": "audio/22.mp3",
+   "bytes": 76530
+  },
+  {
+   "slot": "23",
+   "resource": "narrator_23",
+   "text": "فِرِشتِه‌یِ نِجات بِخوابه.",
+   "source": "ElevenLabs (Mard voice, Eleven v4)",
+   "file": "audio/23.mp3",
+   "bytes": 86736
+  },
+  {
+   "slot": "24",
+   "resource": "narrator_24",
+   "text": "کِشیش بیدار شِه.",
+   "source": "ElevenLabs (Mard voice, Eleven v4)",
+   "file": "audio/24.mp3",
+   "bytes": 81720
+  },
+  {
+   "slot": "25",
+   "resource": "narrator_25",
+   "text": "کِشیش بِخوابه.",
+   "source": "ElevenLabs (Mard voice, Eleven v4)",
+   "file": "audio/25.mp3",
+   "bytes": 75451
+  },
+  {
+   "slot": "26",
+   "resource": "narrator_26",
+   "text": "تُفَنگدار بیدار شِه.",
+   "source": "ElevenLabs (Mard voice, Eleven v4)",
+   "file": "audio/26.mp3",
+   "bytes": 84228
+  },
+  {
+   "slot": "27",
+   "resource": "narrator_27",
+   "text": "تُفَنگدار بِخوابه.",
+   "source": "ElevenLabs (Mard voice, Eleven v4)",
+   "file": "audio/27.mp3",
+   "bytes": 81720
+  },
+  {
+   "slot": "28",
+   "resource": "narrator_28",
+   "text": "هَمشَهریِ کِین بیدار شِه.",
+   "source": "ElevenLabs (Mard voice, Eleven v4)",
+   "file": "audio/28.mp3",
+   "bytes": 69843
+  },
+  {
+   "slot": "29",
+   "resource": "narrator_29",
+   "text": "هَمشَهریِ کِین بِخوابه.",
+   "source": "ElevenLabs (Mard voice, Eleven v4)",
+   "file": "audio/29.mp3",
+   "bytes": 82974
+  },
+  {
+   "slot": "30",
+   "resource": "narrator_30",
+   "text": "نوستْراداموس بیدار شِه.",
+   "source": "ElevenLabs (Mard voice, Eleven v4)",
+   "file": "audio/30.mp3",
+   "bytes": 85482
+  },
+  {
+   "slot": "31",
+   "resource": "narrator_31",
+   "text": "نوستْراداموس بِخوابه.",
+   "source": "ElevenLabs (Mard voice, Eleven v4)",
+   "file": "audio/31.mp3",
+   "bytes": 84228
+  },
+  {
+   "slot": "32",
+   "resource": "narrator_32",
+   "text": "شِرلوک بیدار شِه.",
+   "source": "ElevenLabs (Mard voice, Eleven v4)",
+   "file": "audio/32.mp3",
+   "bytes": 80466
+  },
+  {
+   "slot": "33",
+   "resource": "narrator_33",
+   "text": "شِرلوک بِخوابه.",
+   "source": "ElevenLabs (Mard voice, Eleven v4)",
+   "file": "audio/33.mp3",
+   "bytes": 77959
+  },
+  {
+   "slot": "34",
+   "resource": "narrator_34",
+   "text": "گودمَن بیدار شِه.",
+   "source": "ElevenLabs (Mard voice, Eleven v4)",
+   "file": "audio/34.mp3",
+   "bytes": 79212
+  },
+  {
+   "slot": "35",
+   "resource": "narrator_35",
+   "text": "گودمَن بِخوابه.",
+   "source": "ElevenLabs (Mard voice, Eleven v4)",
+   "file": "audio/35.mp3",
+   "bytes": 75451
+  },
+  {
+   "slot": "36",
+   "resource": "narrator_36",
+   "text": "پوآرو بیدار شِه.",
+   "source": "ElevenLabs (Mard voice, Eleven v4)",
+   "file": "audio/36.mp3",
+   "bytes": 80466
+  },
+  {
+   "slot": "37",
+   "resource": "narrator_37",
+   "text": "پوآرو بِخوابه.",
+   "source": "ElevenLabs (Mard voice, Eleven v4)",
+   "file": "audio/37.mp3",
+   "bytes": 75451
+  },
+  {
+   "slot": "38",
+   "resource": "narrator_38",
+   "text": "بُمب‌گُذار بیدار شِه.",
+   "source": "ElevenLabs (Mard voice, Eleven v4)",
+   "file": "audio/38.mp3",
+   "bytes": 84228
+  },
+  {
+   "slot": "39",
+   "resource": "narrator_39",
+   "text": "بُمب‌گُذار بِخوابه.",
+   "source": "ElevenLabs (Mard voice, Eleven v4)",
+   "file": "audio/39.mp3",
+   "bytes": 82974
+  },
+  {
+   "slot": "40",
+   "resource": "narrator_40",
+   "text": "شَهردار بیدار شِه.",
+   "source": "ElevenLabs (Mard voice, Eleven v4)",
+   "file": "audio/40.mp3",
+   "bytes": 84228
+  },
+  {
+   "slot": "41",
+   "resource": "narrator_41",
+   "text": "شَهردار بِخوابه.",
+   "source": "ElevenLabs (Mard voice, Eleven v4)",
+   "file": "audio/41.mp3",
+   "bytes": 79212
+  },
+  {
+   "slot": "42",
+   "resource": "narrator_42",
+   "text": "ماتادور بیدار شِه.",
+   "source": "ElevenLabs (Mard voice, Eleven v4)",
+   "file": "audio/42.mp3",
+   "bytes": 81720
+  },
+  {
+   "slot": "43",
+   "resource": "narrator_43",
+   "text": "ماتادور بِخوابه.",
+   "source": "ElevenLabs (Mard voice, Eleven v4)",
+   "file": "audio/43.mp3",
+   "bytes": 79212
+  },
+  {
+   "slot": "44",
+   "resource": "narrator_44",
+   "text": "ناتاشا بیدار شِه.",
+   "source": "ElevenLabs (Mard voice, Eleven v4)",
+   "file": "audio/44.mp3",
+   "bytes": 64827
+  },
+  {
+   "slot": "45",
+   "resource": "narrator_45",
+   "text": "ناتاشا بِخوابه.",
+   "source": "ElevenLabs (Mard voice, Eleven v4)",
+   "file": "audio/45.mp3",
+   "bytes": 77959
+  },
+  {
+   "slot": "46",
+   "resource": "narrator_46",
+   "text": "شارلاتان بیدار شِه.",
+   "source": "ElevenLabs (Mard voice, Eleven v4)",
+   "file": "audio/46.mp3",
+   "bytes": 85482
+  },
+  {
+   "slot": "47",
+   "resource": "narrator_47",
+   "text": "شارلاتان بِخوابه.",
+   "source": "ElevenLabs (Mard voice, Eleven v4)",
+   "file": "audio/47.mp3",
+   "bytes": 80466
+  },
+  {
+   "slot": "48",
+   "resource": "narrator_48",
+   "text": "وَکیل بیدار شِه.",
+   "source": "ElevenLabs (Mard voice, Eleven v4)",
+   "file": "audio/48.mp3",
+   "bytes": 81720
+  },
+  {
+   "slot": "49",
+   "resource": "narrator_49",
+   "text": "وَکیل بِخوابه.",
+   "source": "ElevenLabs (Mard voice, Eleven v4)",
+   "file": "audio/49.mp3",
+   "bytes": 76705
+  },
+  {
+   "slot": "50",
+   "resource": "narrator_50",
+   "text": "دُکتُر لِکتِر بیدار شِه.",
+   "source": "ElevenLabs (Mard voice, Eleven v4)",
+   "file": "audio/50.mp3",
+   "bytes": 85482
+  },
+  {
+   "slot": "51",
+   "resource": "narrator_51",
+   "text": "دُکتُر لِکتِر بِخوابه.",
+   "source": "ElevenLabs (Mard voice, Eleven v4)",
+   "file": "audio/51.mp3",
+   "bytes": 84228
+  },
+  {
+   "slot": "52",
+   "resource": "narrator_52",
+   "text": "بْلاکِر بیدار شِه.",
+   "source": "ElevenLabs (Mard voice, Eleven v4)",
+   "file": "audio/52.mp3",
+   "bytes": 80466
+  },
+  {
+   "slot": "53",
+   "resource": "narrator_53",
+   "text": "بْلاکِر بِخوابه.",
+   "source": "ElevenLabs (Mard voice, Eleven v4)",
+   "file": "audio/53.mp3",
+   "bytes": 79212
+  },
+  {
+   "slot": "54",
+   "resource": "narrator_54",
+   "text": "قاتِل بیدار شِه.",
+   "source": "ElevenLabs (Mard voice, Eleven v4)",
+   "file": "audio/54.mp3",
+   "bytes": 81720
+  },
+  {
+   "slot": "55",
+   "resource": "narrator_55",
+   "text": "قاتِل بِخوابه.",
+   "source": "ElevenLabs (Mard voice, Eleven v4)",
+   "file": "audio/55.mp3",
+   "bytes": 76705
+  },
+  {
+   "slot": "56",
+   "resource": "narrator_56",
+   "text": "جَکِ گُنجِشکه بیدار شِه.",
+   "source": "ElevenLabs (Mard voice, Eleven v4)",
+   "file": "audio/56.mp3",
+   "bytes": 89243
+  },
+  {
+   "slot": "57",
+   "resource": "narrator_57",
+   "text": "جَکِ گُنجِشکه بِخوابه.",
+   "source": "ElevenLabs (Mard voice, Eleven v4)",
+   "file": "audio/57.mp3",
+   "bytes": 86736
+  },
+  {
+   "slot": "58",
+   "resource": "narrator_58",
+   "text": "زودیاک بیدار شِه.",
+   "source": "ElevenLabs (Mard voice, Eleven v4)",
+   "file": "audio/58.mp3",
+   "bytes": 80466
+  },
+  {
+   "slot": "59",
+   "resource": "narrator_59",
+   "text": "زودیاک بِخوابه.",
+   "source": "ElevenLabs (Mard voice, Eleven v4)",
+   "file": "audio/59.mp3",
+   "bytes": 76705
+  },
+  {
+   "slot": "60",
+   "resource": "narrator_60",
+   "text": "آهَنگَر بیدار شِه.",
+   "source": "ElevenLabs (Mard voice, Eleven v4)",
+   "file": "audio/60.mp3",
+   "bytes": 82974
+  },
+  {
+   "slot": "61",
+   "resource": "narrator_61",
+   "text": "آهَنگَر بِخوابه.",
+   "source": "ElevenLabs (Mard voice, Eleven v4)",
+   "file": "audio/61.mp3",
+   "bytes": 77959
+  },
+  {
+   "slot": "62",
+   "resource": "narrator_62",
+   "text": "کُنستانتین بیدار شِه.",
+   "source": "ElevenLabs (Mard voice, Eleven v4)",
+   "file": "audio/62.mp3",
+   "bytes": 82974
+  },
+  {
+   "slot": "63",
+   "resource": "narrator_63",
+   "text": "کُنستانتین بِخوابه.",
+   "source": "ElevenLabs (Mard voice, Eleven v4)",
+   "file": "audio/63.mp3",
+   "bytes": 80466
+  },
+  {
+   "slot": "64",
+   "resource": "narrator_64",
+   "text": "فْراماسون‌ها بیدار شَن.",
+   "source": "ElevenLabs (Mard voice, Eleven v4)",
+   "file": "audio/64.mp3",
+   "bytes": 85482
+  },
+  {
+   "slot": "65",
+   "resource": "narrator_65",
+   "text": "فْراماسون‌ها بِخوابَن.",
+   "source": "ElevenLabs (Mard voice, Eleven v4)",
+   "file": "audio/65.mp3",
+   "bytes": 82974
+  },
+  {
+   "slot": "66",
+   "resource": "narrator_66",
+   "text": "خوابِ نیم‌روزی... مُحافِظ بیدار شِه.",
+   "source": "ElevenLabs (Mard voice, Eleven v4)",
+   "file": "audio/66.mp3",
+   "bytes": 112231
+  },
+  {
+   "slot": "67",
+   "resource": "narrator_67",
+   "text": "خوابِ نیم‌روزی... شَهردار بیدار شِه.",
+   "source": "ElevenLabs (Mard voice, Eleven v4)",
+   "file": "audio/67.mp3",
+   "bytes": 116411
+  },
+  {
+   "slot": "68",
+   "resource": "narrator_68",
+   "text": "تِروریست بیدار شِه... یه نَفَرو با خودِش بِبَره.",
+   "source": "ElevenLabs (Mard voice, Eleven v4)",
+   "file": "audio/68.mp3",
+   "bytes": 116411
+  },
+  {
+   "slot": "69",
+   "resource": "narrator_69",
+   "text": "بُمب خُنثی شُد.",
+   "source": "ElevenLabs (Mard voice, Eleven v4)",
+   "file": "audio/69.mp3",
+   "bytes": 82974
+  },
+  {
+   "slot": "70",
+   "resource": "narrator_70",
+   "text": "تُفَنگِ جَنگی شِلیک نَشُد و بَرگَشت دَستِ تُفَنگدار.",
+   "source": "ElevenLabs (Mard voice, Eleven v4)",
+   "file": "audio/70.mp3",
+   "bytes": 109549
+  },
+  {
+   "slot": "71",
+   "resource": "narrator_71",
+   "text": "تُفَنگ مَشقی بود... شِلیکِش هیچ اَثَری نَداشت.",
+   "source": "ElevenLabs (Mard voice, Eleven v4)",
+   "file": "audio/71.mp3",
+   "bytes": 117665
+  },
+  {
+   "slot": "72",
+   "resource": "narrator_72",
+   "text": "یه نَفَر تُفَنگ دَستِشه... قَبل از رَأی‌گیری باید شِلیک کُنه.",
+   "source": "ElevenLabs (Mard voice, Eleven v4)",
+   "file": "audio/72.mp3",
+   "bytes": 107041
   }
  ],
  "images": [

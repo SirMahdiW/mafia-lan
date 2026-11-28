@@ -418,12 +418,12 @@ class Engine(
         val fms = pl.filter { it.role == "freemason" }
         if (fms.isNotEmpty()) {
             val ack2 = HashSet<Int>()
-            wakeRole(0, 0, "فراماسون", fms, { _ -> mapOf("kind" to "team", "team" to fms.map { listOf(it.name, "فراماسون") }) },
+            wakeRole(64, 65, "فراماسون", fms, { _ -> mapOf("kind" to "team", "team" to fms.map { listOf(it.name, "فراماسون") }) },
                 { q, _ -> ack2.add(q.id); ack2.size >= (if (local) 1 else fms.size) }, 0)
         }
         // نوستراداموس: سه بازیکن را نشان می‌دهد، تعداد مافیا را می‌گیرد و سایدش را پیش‌بینی می‌کند
         for (n in pl.filter { it.role == "nostradamos" }) {
-            say(0, "نوستراداموس بیدار شود.")
+            say(30, "نوستراداموس بیدار شود.")
             val picks = ArrayList<Int>()
             repeat(3) {
                 var p: Int? = null
@@ -448,7 +448,7 @@ class Engine(
                 noSide = if (s == "مافیا") "m" else "c"
             }
             synchronized(lock) { log.add("نوستراداموس ساید ${if (noSide == "m") "مافیا" else "شهروندان"} را پیش‌بینی کرد.") }
-            say(0, "نوستراداموس بخوابد.")
+            say(31, "نوستراداموس بخوابد.")
             nap(1200)
         }
         for ((r, kw, ks) in listOf(Triple("doctor", 10, 11), Triple("karagah", 12, 13), Triple("sniper", 14, 15), Triple("kalantar", 16, 17), Triple("arm", 18, 19), Triple("mohafez", 20, 21), Triple("angel", 22, 23), Triple("keshish", 24, 25), Triple("gun_smith", 26, 27), Triple("hamshhri_kein", 28, 29))) {
@@ -489,7 +489,7 @@ class Engine(
 
         // ---- شرلوک: پیش از مافیا بیدار می‌شود و نقش یک بازیکن را حدس می‌زند ----
         for (sl in pl.filter { it.role == "sherlock" && it.alive }) {
-            say(0, "شرلوک بیدار شود.")
+            say(32, "شرلوک بیدار شود.")
             var st: Int? = null
             var guess: String? = null
             ask(listOf(sl.id),
@@ -514,7 +514,7 @@ class Engine(
                     dawn.add("${tg.name} سلاخی شد.")
                 }
             }
-            say(0, "شرلوک بخوابد.")
+            say(33, "شرلوک بخوابد.")
             nap(1200)
         }
 
@@ -527,7 +527,7 @@ class Engine(
         if (gm != null && gm.uses == 0 && (mf.size < initM || mf.size == 1)) {
             val cands = alive().filter { !Roles.isM(it.role) }
             if (cands.isNotEmpty()) {
-                say(0, "گودمن بیدار شود.")
+                say(34, "گودمن بیدار شود.")
                 var pick: Int? = null
                 ask(listOf(gm.id),
                     { _ -> mapOf("kind" to "pick", "title" to "یک بازیکن را برای خریداری انتخاب کن (فقط شهروند ساده تبدیل می‌شود)",
@@ -553,7 +553,7 @@ class Engine(
                         { _ -> mapOf("kind" to "info", "text" to "گرداننده به تو علامت ضربدر نشان داد؛ انتخاب درستی نبود.") },
                         { _, _ -> true }, if (manual) 0L else nightMs)
                 }
-                say(0, "گودمن بخوابد.")
+                say(35, "گودمن بخوابد.")
                 nap(1200)
             }
         }
@@ -615,23 +615,23 @@ class Engine(
         fun inf(text: String): M = mapOf("kind" to "info", "text" to text)
         fun mafiaIds() = alive().filter { Roles.isM(it.role) }.map { it.id }
 
-        solo("matador", "ماتادور", 0, 0, { q -> pk("چه کسی را امشب بی‌اثر کنی؟", alive().filter { it != q && !Roles.isM(it.role) && it.id != q.lastT }.map { it.id }) },
+        solo("matador", "ماتادور", 42, 43, { q -> pk("چه کسی را امشب بی‌اثر کنی؟", alive().filter { it != q && !Roles.isM(it.role) && it.id != q.lastT }.map { it.id }) },
             { q, m -> val x = byId(m["t"]); if (x != null && x.alive && x != q && !Roles.isM(x.role) && x.id != q.lastT && q.id !in blockedIds) { blockedIds.add(x.id); q.lastT = x.id; visit(q, x) }; true })
-        solo("natasha", "ناتاشا", 0, 0, { _ -> pk("چه کسی فردا ساکت باشد؟", alive().map { it.id }) },
+        solo("natasha", "ناتاشا", 44, 45, { _ -> pk("چه کسی فردا ساکت باشد؟", alive().map { it.id }) },
             { q, m -> val x = byId(m["t"]); if (x != null && x.alive) { silenced = x.id; natActor = q.id; visit(q, x) }; true })
-        solo("sharlatan", "شارلاتان", 0, 0, { q -> if (q.uses >= 2) inf("دو بار از توانایی‌ات استفاده کرده‌ای.") else pk("استعلام چه کسی برعکس شود؟", alive().map { it.id }) },
+        solo("sharlatan", "شارلاتان", 46, 47, { q -> if (q.uses >= 2) inf("دو بار از توانایی‌ات استفاده کرده‌ای.") else pk("استعلام چه کسی برعکس شود؟", alive().map { it.id }) },
             { q, m -> val x = byId(m["t"]); if (x != null && x.alive && q.uses < 2) {
                 // پدرخوانده همیشه منفی است؛ انتخاب شارلاتان روی او بی‌اثر است (فرصتش سوخت)
                 if (x.role != "raees_mafia") charl[x.id] = !looksMafia(x, charl)
                 shaActor = q.id; q.uses++; visit(q, x) }; true })
-        solo("vakil", "وکیل", 0, 0, { q -> pk("موکلت را برای امروز انتخاب کن", alive().filter { it != q }.map { it.id }) },
+        solo("vakil", "وکیل", 48, 49, { q -> pk("موکلت را برای امروز انتخاب کن", alive().filter { it != q }.map { it.id }) },
             { q, m -> val x = byId(m["t"]); if (x != null && x.alive && x != q) { vakilClient = x.id; vakActor = q.id; visit(q, x) }; true })
-        solo("doctor_lecter", "دکتر لکتر", 0, 0, { q -> pk("کدام مافیا را نجات می‌دهی؟", mafiaIds().filter { !q.self || it != q.id }) },
+        solo("doctor_lecter", "دکتر لکتر", 50, 51, { q -> pk("کدام مافیا را نجات می‌دهی؟", mafiaIds().filter { !q.self || it != q.id }) },
             { q, m -> val x = byId(m["t"]); if (x != null && x.alive && Roles.isM(x.role) && (!q.self || x != q)) { lecSave = x.id; lecActor = q.id; if (x == q) q.self = true; visit(q, x) }; true })
 
         solo("doctor", "دکتر", 10, 11, { q -> pk("چه کسی را نجات می‌دهی؟", alive().filter { (!q.self || it != q) && !(docNoRepeat && it.id == q.lastT) }.map { it.id }) },
             { q, m -> val x = byId(m["t"]); if (x != null && x.alive && (!q.self || x != q) && !(docNoRepeat && x.id == q.lastT)) { save = x.id; saveActor = q.id; if (x == q) q.self = true; q.lastT = x.id; visit(q, x) }; true })
-        solo("mohafez", "محافظ", 0, 0, { q -> pk("چه کسی را شبانه سپر کنی؟", alive().filter { it != q }.map { it.id }) },
+        solo("mohafez", "محافظ", 20, 21, { q -> pk("چه کسی را شبانه سپر کنی؟", alive().filter { it != q }.map { it.id }) },
             { q, m -> val x = byId(m["t"]); if (x != null && x.alive && x != q) { bgT = x.id; bgActor = q.id; visit(q, x) }; true })
 
         // کارآگاه: هدف را انتخاب می‌کند؛ نتیجه پس از بیدارشدن بلاکر و کشیش داده می‌شود
@@ -643,7 +643,7 @@ class Engine(
 
         // پوآرو: فقط نقش‌های مستقل را شناسایی می‌کند
         for (pv in pl.filter { it.role == "karagah_vije" && it.alive }) {
-            say(0, "پوآرو بیدار شود.")
+            say(36, "پوآرو بیدار شود.")
             var pt: Int? = null
             ask(listOf(pv.id),
                 { _ -> pk("از چه کسی استعلام مستقل بگیری؟", alive().filter { it != pv }.map { it.id }) },
@@ -654,7 +654,7 @@ class Engine(
                 val ans = if (px.role in INDEP) "نقش ${px.name}: ${Roles.names[px.role]}" else "${px.name} مستقل نیست."
                 ask(listOf(pv.id), { _ -> inf(ans) }, { _, _ -> true }, if (manual) 0L else nightMs)
             }
-            say(0, "پوآرو بخوابد.")
+            say(37, "پوآرو بخوابد.")
             nap(1200)
         }
 
@@ -663,11 +663,11 @@ class Engine(
             { q, m -> val x = byId(m["t"]); if (x != null && x != q && !q.shot) { q.shot = true; sniperT = x.id; sniperA = q.id; visit(q, x) }; true })
         solo("kalantar", "حرفه‌ای", 16, 17, { q -> pk("چه کسی را شلیک می‌کنی؟", alive().filter { it != q }.map { it.id }) },
             { q, m -> val x = byId(m["t"]); if (x != null && x.alive && x != q) { kalBy = q.id; kalT = x.id; visit(q, x); q.uses++ }; true })
-        solo("blocker", "بلاکر", 0, 0, { q -> pk("چه کسی را امشب بی‌اثر کنی؟", alive().filter { it != q && !Roles.isM(it.role) }.map { it.id }) },
+        solo("blocker", "بلاکر", 52, 53, { q -> pk("چه کسی را امشب بی‌اثر کنی؟", alive().filter { it != q && !Roles.isM(it.role) }.map { it.id }) },
             { q, m -> val x = byId(m["t"]); if (x != null && x.alive && x != q && !Roles.isM(x.role)) { blockedIds.add(x.id); visit(q, x) }; true })
 
         // کشیش: اثر بلاک ماتادور/بلاکر و لالی ناتاشا را از سوژه برمی‌دارد
-        solo("keshish", "کشیش", 0, 0, { _ -> pk("چه کسی را پاک‌سازی کنی؟", alive().map { it.id }) },
+        solo("keshish", "کشیش", 24, 25, { _ -> pk("چه کسی را پاک‌سازی کنی؟", alive().map { it.id }) },
             { q, m -> val x = byId(m["t"]); if (x != null && x.alive && q.id !in blockedIds) {
                 val wasB = blockedIds.remove(x.id)
                 val wasS = silenced == x.id
@@ -691,22 +691,22 @@ class Engine(
         }
 
         var manT: Int? = null
-        solo("ghatel", "قاتل", 0, 0, { q -> pk("چه کسی را می‌کشی؟", alive().filter { it != q }.map { it.id }) },
+        solo("ghatel", "قاتل", 54, 55, { q -> pk("چه کسی را می‌کشی؟", alive().filter { it != q }.map { it.id }) },
             { q, m -> val x = byId(m["t"]); if (x != null && x.alive && x != q && q.id !in blockedIds) { manT = x.id; manActor = q.id; visit(q, x) }; true })
         // جک: هر شب شیشهٔ عمر (طلسم) خود را مشخص می‌کند؛ فقط با مرگ او از بازی می‌رود
-        solo("jack", "جک گنجشکه", 0, 0, { q -> pk("شیشهٔ عمرت را روی چه کسی بگذاری؟", alive().filter { it != q }.map { it.id }) },
+        solo("jack", "جک گنجشکه", 56, 57, { q -> pk("شیشهٔ عمرت را روی چه کسی بگذاری؟", alive().filter { it != q }.map { it.id }) },
             { q, m -> val x = byId(m["t"]); if (x != null && x.alive && x != q && q.id !in blockedIds) { jackT = x.id; visit(q, x) }; true })
         // زودیاک: فقط در شب‌های زوج شلیک می‌کند؛ به زره‌پوش یا محافظ زند → خودش می‌میرد
-        if (night % 2 == 0) solo("zoodiak", "زودیاک", 0, 0,
+        if (night % 2 == 0) solo("zoodiak", "زودیاک", 58, 59,
             { q -> pk("به چه کسی شلیک می‌کنی؟", alive().filter { it != q }.map { it.id }) },
             { q, m -> val x = byId(m["t"]); if (x != null && x.alive && x != q && q.id !in blockedIds) {
                 zooBy = q.id
                 if (x.role == "arm" || x.role == "mohafez") zooReflect = true
                 else if (x.id != bgT) { zooT = x.id; visit(q, x) }
             }; true })
-        solo("black_smith", "آهنگر", 0, 0, { q -> pk("به چه کسی زره بدهی؟", alive().filter { it != q }.map { it.id }) },
+        solo("black_smith", "آهنگر", 60, 61, { q -> pk("به چه کسی زره بدهی؟", alive().filter { it != q }.map { it.id }) },
             { q, m -> val x = byId(m["t"]); if (x != null && x.alive && x != q && q.id !in blockedIds) { bsTarget = x.id; bsActor = q.id; visit(q, x) }; true })
-        solo("constantine", "کنستانتین", 0, 0,
+        solo("constantine", "کنستانتین", 62, 63,
             { q -> if (q.uses >= 1) inf("یک‌بار مصرف کرده‌ای.") else { val d = pl.filter { !it.alive && !it.slaughtered && it.id != q.id }
                 if (d.isEmpty()) inf("کسی برای بازگشت نیست.") else pk("چه کسی را به بازی برگردانی؟", d.map { it.id }) } },
             { q, m -> val x = byId(m["t"]); if (x != null && !x.alive && !x.slaughtered && q.uses == 0 && q.id !in blockedIds) {
@@ -717,7 +717,7 @@ class Engine(
         if (mason.isNotEmpty() && pl.any { it.role == "freemason" && it.alive }) {
             val team = pl.filter { it.alive && (it.role == "freemason" || mason.contains(it.id)) }
             if (team.size > 1) {
-                say(0, "فراماسون‌ها بیدار شوند.")
+                say(64, "فراماسون‌ها بیدار شوند.")
                 ask(team.map { it.id },
                     { _ -> mapOf("kind" to "team", "team" to team.map { listOf(it.name, if (it.role == "freemason") "فراماسون" else (Roles.names[it.role] ?: "")) }) },
                     { _, _ -> true }, if (manual) 0L else nightMs)
@@ -725,7 +725,7 @@ class Engine(
             }
         }
         val joined = ArrayList<Int>()
-        solo("freemason", "فراماسون", 0, 0,
+        solo("freemason", "فراماسون", 64, 65,
             { q -> if (q.id in blockedIds) inf("بلاک شده‌ای و نمی‌توانی کسی را انتخاب کنی.")
                    else pk("چه کسی را به تیم ماسون اضافه کنی؟", alive().filter { it != q && it.role != "freemason" && !mason.contains(it.id) }.map { it.id }) },
             { q, m -> val x = byId(m["t"]); if (x != null && x.alive && x != q && q.id !in blockedIds && x.role != "freemason" && !mason.contains(x.id)) {
@@ -739,7 +739,7 @@ class Engine(
                     .map { listOf(it.name, if (it.role == "freemason") "فراماسون" else (Roles.names[it.role] ?: "")) }) },
                 { _, _ -> true }, if (manual) 0L else nightMs)
         }
-        solo("hamshhri_kein", "همشهری کین", 0, 0,
+        solo("hamshhri_kein", "همشهری کین", 28, 29,
             { q -> if (q.uses >= 1) inf("این توانایی را یک‌بار مصرف کرده‌ای.")
                    else pk("کدام بازیکن را تحقیق کنی؟", alive().filter { it != q }.map { it.id }) },
             { q, m -> val x = byId(m["t"]); if (x != null && x.alive && x != q && q.uses == 0 && q.id !in blockedIds) { hamPick = x.id; hamActor = q.id; visit(q, x) }; true })
@@ -749,7 +749,7 @@ class Engine(
         // نوع تفنگ را گیرنده نمی‌داند و بعد از شلیک اعلام می‌شود
         val gsm = pl.firstOrNull { it.role == "gun_smith" && it.alive }
         if (gsm != null) {
-            say(0, "تفنگدار بیدار شود.")
+            say(26, "تفنگدار بیدار شود.")
             if (gsm.id in blockedIds) {
                 if (gsm.uses == 0) { gsm.uses = 1; synchronized(lock) { log.add("تفنگ جنگی به تفنگدار برگشت و سوخت؛ فرصت از دست رفت.") } }
                 ask(listOf(gsm.id), { _ -> inf("بلاک شده‌ای؛ نمی‌توانی تفنگ بدهی.") }, { _, _ -> true }, if (manual) 0L else nightMs)
@@ -782,13 +782,13 @@ class Engine(
                     given++
                 }
             }
-            say(0, "تفنگدار بخوابد.")
+            say(27, "تفنگدار بخوابد.")
             nap(1200)
         }
 
         // بمب‌گذار: یک‌بار صندلی بازیکنی را بمب می‌گذارد و رمز خنثی‌سازی را تعیین می‌کند
         for (b in pl.filter { it.role == "bomber" && it.alive && it.uses == 0 && it.id !in blockedIds && bombT == null }) {
-            say(0, "بمب‌گذار بیدار شود.")
+            say(38, "بمب‌گذار بیدار شود.")
             var bt: Int? = null
             ask(listOf(b.id),
                 { _ -> mapOf("kind" to "pick", "title" to "صندلی چه کسی بمب بگذاری؟", "skip" to 1, "opts" to alive().filter { it != b }.map { it.id }) },
@@ -804,7 +804,7 @@ class Engine(
                 val c = code.toIntOrNull()
                 if (c != null && c in 1..4) { bombT = t; bombCode = c; b.uses = 1 }
             }
-            say(0, "بمب‌گذار بخوابد.")
+            say(39, "بمب‌گذار بخوابد.")
             nap(1200)
         }
 
@@ -872,7 +872,7 @@ class Engine(
         if (ang != null) {
             val cands = dead.filter { it != ang && it.id != kalBy }
             if (cands.isNotEmpty()) {
-                say(0, "فرشتهٔ نجات بیدار شود.")
+                say(22, "فرشتهٔ نجات بیدار شود.")
                 var ap: Int? = null
                 ask(listOf(ang.id),
                     { _ -> mapOf("kind" to "pick", "title" to "کدامیک از کشته‌های امشب را برگردانی؟", "skip" to 1, "opts" to cands.map { it.id }) },
@@ -884,7 +884,7 @@ class Engine(
                     dead.remove(x); x.alive = true; ang.uses = 1
                     dawn.add("${x.name} توسط فرشتهٔ نجات زنده شد.")
                 }
-                say(0, "فرشتهٔ نجات بخوابد.")
+                say(23, "فرشتهٔ نجات بخوابد.")
                 nap(1200)
             }
         }
@@ -972,13 +972,13 @@ class Engine(
                 } else {
                     var guesser: P? = null
                     if (mh != null) {
-                        say(0, "خواب نیمروزی: محافظ بیدار شود.")
+                        say(66, "خواب نیمروزی: محافظ بیدار شود.")
                         var sac = false
                         ask(listOf(mh.id),
                             { _ -> mapOf("kind" to "pick", "title" to "آیا برای نجات ${bx.name} فداکاری می‌کنی؟", "opts" to listOf("خیر", "بله")) },
                             { _, m -> sac = (m["t"] as? String) == "بله"; true },
                             if (manual) 0L else voteMs)
-                        say(0, "محافظ بخوابد.")
+                        say(21, "محافظ بخوابد.")
                         nap(1200)
                         if (sac) guesser = mh
                     }
@@ -994,7 +994,7 @@ class Engine(
                 }
                 bombT = null
                 when {
-                    defused -> { say(0, "بمب خنثی شد."); synchronized(lock) { log.add("بمب خنثی شد.") } }
+                    defused -> { say(69, "بمب خنثی شد."); synchronized(lock) { log.add("بمب خنثی شد.") } }
                     exploded != null -> {
                         exploded.alive = false
                         say(0, "${exploded.name} منفجر شد و از بازی خارج شد.")
@@ -1013,10 +1013,10 @@ class Engine(
             val gh = byId(gto)
             if (gh == null || !gh.alive) {
                 // گیرندهٔ تفنگ جنگی همان شب کشته شد؛ فرصت به تفنگدار برمی‌گردد
-                say(0, "تفنگ جنگی شلیک نشد و به تفنگدار برگشت.")
+                say(70, "تفنگ جنگی شلیک نشد و به تفنگدار برگشت.")
                 synchronized(lock) { log.add("تفنگ جنگی گیرندهٔ همین شب کشته شد؛ به تفنگدار برگشت.") }
             } else {
-                say(0, "${gh.name} تفنگ در دست دارد؛ پیش از رأی‌گیری باید شلیک کند.")
+                say(72, "${gh.name} تفنگ در دست دارد؛ پیش از رأی‌گیری باید شلیک کند.")
                 var shootT: Int? = null
                 ask(listOf(gh.id),
                     { _ -> mapOf("kind" to "pick", "title" to "به چه کسی شلیک می‌کنی؟", "opts" to alive().filter { it != gh }.map { it.id }) },
@@ -1039,13 +1039,13 @@ class Engine(
             if (pid == gto) continue
             val ph = byId(pid)
             if (ph == null || !ph.alive) continue
-            say(0, "${ph.name} تفنگ در دست دارد؛ پیش از رأی‌گیری باید شلیک کند.")
+            say(72, "${ph.name} تفنگ در دست دارد؛ پیش از رأی‌گیری باید شلیک کند.")
             var pt2: Int? = null
             ask(listOf(ph.id),
                 { _ -> mapOf("kind" to "pick", "title" to "به چه کسی شلیک می‌کنی؟", "opts" to alive().filter { it != ph }.map { it.id }) },
                 { _, m -> val x = byId(m["t"]); if (x != null && x.alive && x != ph) pt2 = x.id; true },
                 if (manual) 0L else voteMs)
-            say(0, "نوع تفنگ: مشقی. شلیک تفنگ مشقی هیچ اثری نداشت.")
+            say(71, "نوع تفنگ: مشقی. شلیک تفنگ مشقی هیچ اثری نداشت.")
             val t2n = byId(pt2)?.name
             synchronized(lock) { log.add("${ph.name} با تفنگ مشقی شلیک کرد به ${t2n ?: "هیچ"}؛ اثری نداشت.") }
         }
@@ -1059,14 +1059,14 @@ class Engine(
         fun mayorNap(accused: List<Int>): Pair<Boolean, Int?> {
             val mr = pl.firstOrNull { it.role == "mayor" && it.alive && it.uses == 0 } ?: return Pair(false, null)
             if (accused.size < 2 || accused.contains(mr.id)) return Pair(false, null)
-            say(0, "خواب نیمروزی: شهردار بیدار شود.")
+            say(67, "خواب نیمروزی: شهردار بیدار شود.")
             var pick: Int? = null
             ask(listOf(mr.id),
                 { _ -> mapOf("kind" to "pick", "title" to "خواب نیمروزی: رد کل رأی‌گیری یا خروج مستقیم یک متهم", "skip" to 1, "opts" to accused) },
                 { _, m -> val t = byId(m["t"]); if (t != null && t.alive) pick = t.id; true },
                 if (manual) 0L else voteMs)
             mr.uses = 1
-            say(0, "شهردار بخوابد.")
+            say(41, "شهردار بخوابد.")
             nap(1200)
             return if (pick != null) Pair(false, pick) else Pair(true, null)
         }
@@ -1087,7 +1087,7 @@ class Engine(
             if (x.role == "terrorist") {
                 val opts = alive().map { it.id }
                 if (opts.isNotEmpty()) {
-                    say(0, "تروریست بیدار شود: یک نفر را با خود ببرد.")
+                    say(68, "تروریست بیدار شود: یک نفر را با خود ببرد.")
                     var tk: Int? = null
                     ask(listOf(x.id),
                         { _ -> mapOf("kind" to "pick", "title" to "چه کسی را با خود می‌بری؟", "opts" to opts) },
