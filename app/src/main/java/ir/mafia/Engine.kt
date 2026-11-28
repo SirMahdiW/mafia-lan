@@ -101,6 +101,9 @@ class Engine(
     @Volatile private var turn: CountDownLatch? = null
     @Volatile private var endDay = false
     @Volatile private var speakMs = dayMs
+    @Volatile var chalUsed = HashSet<Int>()
+    @Volatile var chalResumeId: Int? = null
+    @Volatile var chalResumeAt: Long = 0L
     private var dayNo = 0
     @Volatile private var local = false
     @Volatile private var localToken: String? = null
@@ -176,6 +179,7 @@ class Engine(
         }
         val roles = rs ?: return false
         blockedIds.clear(); mason.clear(); masonDeath = false
+        chalUsed.clear(); chalResumeId = null; chalResumeAt = 0L
         saveActor = null; bgActor = null; lecActor = null; natActor = null; shaActor = null
         manActor = null; bsActor = null; hamActor = null; vakActor = null
         bsTarget = null; hamPick = null; hamKill = false; vakilClient = null
@@ -252,8 +256,9 @@ class Engine(
         if (pd != null) for (id in pd.who) { val q = if (id == 0) ctl else byId(id); if (q != null) prompts[id.toString()] = pd.vf(q) }
         return Json.write(mapOf(
             "local" to true, "voice" to voice, "manual" to manual, "defense" to defense, "phase" to phase, "say" to saying, "night" to night, "winner" to winner, "log" to log.takeLast(5),
+            "chal" to chalUsed.toList(),
             "rem" to (if (endsAt > 0) maxOf(0L, endsAt - System.currentTimeMillis()) else 0L), "paused" to paused, "speakSec" to speakMs / 1000,
-            "sp" to (if (phase == "day") mapOf("cur" to speaker, "q" to queue.toList(), "done" to spoken.toList()) else null),
+            "sp" to (if (phase == "day" || phase == "introday") mapOf("cur" to speaker, "q" to queue.toList(), "done" to spoken.toList()) else null),
             "players" to pl.map { mapOf("id" to it.id, "name" to it.name, "alive" to it.alive, "seen" to it.seen, "role" to it.role, "rn" to Roles.names[it.role], "m" to (if (Roles.isM(it.role)) 1 else 0)) },
             "prompts" to prompts
         ))
@@ -267,8 +272,9 @@ class Engine(
         val pd = pend
         Json.write(mapOf(
             "phase" to phase, "say" to saying, "rem" to (if (endsAt > 0) maxOf(0L, endsAt - System.currentTimeMillis()) else 0L), "paused" to paused, "speakSec" to speakMs / 1000,
-            "sp" to (if (phase == "day") mapOf("cur" to speaker, "q" to queue.toList(), "done" to spoken.toList()) else null), "night" to night, "winner" to winner,
+            "sp" to (if (phase == "day" || phase == "introday") mapOf("cur" to speaker, "q" to queue.toList(), "done" to spoken.toList()) else null), "night" to night, "winner" to winner,
             "log" to log.takeLast(5),
+            "chal" to chalUsed.toList(),
             "me" to me?.let { mapOf("id" to it.id, "name" to it.name, "role" to it.role, "rn" to Roles.names[it.role], "alive" to it.alive, "host" to it.host, "m" to (if (Roles.isM(it.role)) 1 else 0)) },
             "players" to pl.map { mapOf("id" to it.id, "name" to it.name, "alive" to it.alive, "seen" to it.seen, "rn" to (if (end) Roles.names[it.role] else null)) },
             "prompt" to (if (me != null && pd != null && pd.who.contains(me.id)) pd.vf(me) else null),
@@ -305,7 +311,7 @@ class Engine(
                 paused = true; push()
             } else if (a == "resume" && me.host) {
                 paused = false; push()
-            } else if (a == "next" && phase == "day" && (me.host || me.id == speaker)) {
+            } else if (a == "next" && (phase == "day" || phase == "introday") && (me.host || me.id == speaker)) {
                 turn?.countDown()
             } else if (a == "add" && me.host && phase == "day" && endsAt > 0) {
                 endsAt += 15000; push()
@@ -319,6 +325,18 @@ class Engine(
             } else if (a == "reset" && me.host && phase == "end") {
                 paused = false; manual = false; voice = false; defense = false; local = false; localToken = null; silenced = null; pl.clear(); log.clear(); saying = null; winner = null; night = 1; pend = null; phase = "lobby"
                 onReset()
+            } else if (a == "chal" && phase == "day" && me.alive && me.id != speaker && !chalUsed.contains(me.id)) {
+                chalUsed.add(me.id)
+                val rid = me.id
+                val spId = speaker
+                ask(listOf(spId), { _ -> mapOf("kind" to "chal", "id" to rid, "by" to me.name) },
+                    { q, mm -> val d = (mm["d"] as? String) ?: ""; if (d == "before") {
+                        turn?.countDown()
+                        queue.add(0, rid)
+                        chalResumeId = spId
+                        chalResumeAt = endsAt
+                    } else { queue.add(0, rid) }
+                    true }, if (manual) 0L else 30000L)
             } else {
                 val pd = pend
                 if (pd != null && pd.who.contains(me.id)) {
@@ -404,6 +422,22 @@ class Engine(
         phase = "reveal"
         ask(pl.map { it.id }, { q -> if (q.seen) mapOf("kind" to "wait") else mapOf("kind" to "reveal") },
             { q, _ -> q.seen = true; pl.all { it.seen } }, 0)
+    }
+
+    // ???? ???????: ?? ???? ?? ?????? ?? ?????? ??????? -> ?????? ?????? ?? ??? ???? (30 ????) -> ?? ???????
+    private fun introDay() {
+        phase = "introday"; push()
+        val ids = pl.map { it.id }
+        var i = 0
+        while (i < ids.size) {
+            val pid = ids[i]
+            val q = byId(pid) ?: break
+            synchronized(lock) { speaker = pid; turn = CountDownLatch(1); endsAt = System.currentTimeMillis() + 30000L }
+            push()
+            awaitL(turn!!, 30000L)
+            synchronized(lock) { spoken.add(pid); i++ }
+        }
+        synchronized(lock) { speaker = -1; endsAt = 0; phase = "intro" }
     }
 
     private fun intro() {
@@ -946,13 +980,13 @@ class Engine(
             val t = CountDownLatch(1)
             val sp = synchronized(lock) {
                 if (endDay || queue.isEmpty()) null
-                else { val x = byId(queue.removeAt(0)); speaker = x?.id ?: -1; turn = t; endsAt = System.currentTimeMillis() + speakMs; x }
+                else { val x = byId(queue.removeAt(0)); speaker = x?.id ?: -1; turn = t; if (chalResumeId == x?.id) { endsAt = chalResumeAt; chalResumeId = null; chalResumeAt = 0L } else { endsAt = System.currentTimeMillis() + speakMs }; x }
             }
             if (sp == null) break
             if (!sp.alive) continue
             push()
             awaitL(t, speakMs + if (sp.id == keshishBonus) speakMs else 0)
-            synchronized(lock) { spoken.add(sp.id) }
+            synchronized(lock) { spoken.add(sp.id); if (chalResumeId != null && chalResumeId != sp.id) queue.add(0, chalResumeId!!) }
         }
         synchronized(lock) { speaker = -1; endsAt = 0; phase = "vote" }
         keshishBonus = null
@@ -1181,7 +1215,7 @@ class Engine(
 
     private fun run() {
         try {
-            reveal(); intro(); day()
+            reveal(); introDay(); intro(); day()
             while (winner == null) { night(); if (winner != null) break; day() }
         } catch (e: Exception) { e.printStackTrace() }
     }
