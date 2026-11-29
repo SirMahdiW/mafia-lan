@@ -106,7 +106,6 @@ class Server(private val port: Int, private val engine: Engine, private val asse
             var r = 0
             while (r < len) { val n = inp.read(buf, r, len - r); if (n < 0) break; r += n }
             val body = String(buf, 0, r, Charsets.UTF_8)
-            val loop = sock.inetAddress.isLoopbackAddress
 
             if (path == "/events") {
                 val tok = query.split("&").firstOrNull { it.startsWith("t=") }?.substring(2)?.let { URLDecoder.decode(it, "UTF-8") }
@@ -123,6 +122,7 @@ class Server(private val port: Int, private val engine: Engine, private val asse
             }
             if (method == "POST") {
                 val b = Json.parseMap(body)
+                val loop = b["host"] as? Boolean == true
                 if (body.isNotBlank() && b.isEmpty()) {
                     // بدنهٔ JSON نامعتبر → پاسخ روشن به‌جای بستن بی‌صدای سوکت
                     send(out, 400, "application/json; charset=utf-8", Json.write(mapOf("err" to "درخواست نامعتبر است")).toByteArray())
