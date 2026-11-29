@@ -39,6 +39,17 @@ p{margin:4px 0}
 @keyframes mafPop{from{opacity:0;transform:scale(.94)}to{opacity:1;transform:none}}
 @keyframes mafGlow{0%,100%{box-shadow:0 0 18px rgba(160,0,255,.35),0 0 44px rgba(160,0,255,.12)}50%{box-shadow:0 0 30px rgba(213,44,255,.62),0 0 72px rgba(160,0,255,.22)}}
 @keyframes mafFloat{0%,100%{transform:translateY(0)}50%{transform:translateY(-4px)}}
+.wait-fx{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:9px;margin:14px auto 18px;padding:14px 8px;text-align:center;animation:mafFade .35s var(--ease) both}
+.wait-fx .orb{position:relative;width:72px;height:72px;border-radius:50%;border:1px solid rgba(213,44,255,.5);background:radial-gradient(circle at 50% 42%,rgba(213,44,255,.30),rgba(48,0,92,.18) 62%,transparent 72%);box-shadow:0 0 30px rgba(160,0,255,.35),inset 0 0 20px rgba(213,44,255,.20);animation:waitPulse 2.6s ease-in-out infinite}
+.wait-fx .orb:before,.wait-fx .orb:after{content:'';position:absolute;border-radius:50%;border:1px solid transparent}
+.wait-fx .orb:before{inset:-8px;border-top-color:var(--gold2);border-right-color:rgba(255,196,92,.35);animation:waitSpin 3.4s linear infinite}
+.wait-fx .orb:after{inset:9px;border-bottom-color:var(--violet);border-left-color:rgba(213,44,255,.35);animation:waitSpin 2.2s linear infinite reverse}
+.wait-fx .orb span{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;font-size:26px;color:var(--gold2);animation:waitGlow 2.6s ease-in-out infinite}
+.wait-fx b{font-size:14px;color:var(--text)}
+.wait-fx small{font-size:11px;color:var(--text2)}
+@keyframes waitPulse{0%,100%{transform:scale(.94);opacity:.85}50%{transform:scale(1.05);opacity:1}}
+@keyframes waitSpin{to{transform:rotate(360deg)}}
+@keyframes waitGlow{0%,100%{filter:drop-shadow(0 0 5px rgba(255,196,92,.45))}50%{filter:drop-shadow(0 0 14px rgba(255,196,92,.9))}}
 .clay{
   background:linear-gradient(180deg,rgba(26,13,42,.94),rgba(10,6,17,.97));
   border:1px solid var(--line);border-radius:var(--r-lg);
@@ -2697,6 +2708,7 @@ function connect(){const t=tok||'',id=++esSeq;if(es)es.close();es=new EventSourc
 const nm=id=>(V.players.find(p=>p.id==id)||{}).name||'';
 const av=n=>{const s=String(n||'?'),m=s.match(/[0-9\u06F0-\u06F9]+$/);return `<span class="av">${e(m?m[0]:(s[0]||'?'))}</span>`};
 function qrSvg(u){try{const q=qrcode(0,'M');q.addData(u);q.make();return q.createSvgTag({cellSize:4,margin:0,scalable:true})}catch(x){return ''}}
+function waitFx(title,sub,icon){return `<div class="wait-fx"><div class="orb"><span>${icon||'⏳'}</span></div><b>${e(title)}</b>${sub?`<small>${e(sub)}</small>`:''}</div>`}
 function qrCards(){const us=((V&&V.urls)||[]).slice().sort((a,b)=>(b.includes('192.168.')-a.includes('192.168.'))).slice(0,3);return us.length?us.map(u=>`<div style="margin:10px 0"><div style="display:inline-block;background:#fff;padding:10px;border-radius:18px;width:190px">${qrSvg(u)}</div><p dir="ltr"><b>${u}</b></p></div>`).join(''):'<p class="mu c">آدرس شبکه در دسترس نیست؛ هاتاسپات میزبان را روشن کنید.</p>'}
 function showQR(){ov.dataset.hp=1;ov.dataset.qr=1;delete ov.dataset.gs;ov.innerHTML='<div class="host-panel"><h1>ورود بازیکنان</h1><p class="mu c">همه به هاتاسپات میزبان وصل شوند، سپس QR را اسکن کنند. بازگشت به بازی نیازی به اسکن دوباره ندارد.</p>'+qrCards()+'<button class="big" onclick="delete ov.dataset.qr;hostPanel()">بازگشت به کنترل میزبان</button><button class="big" onclick="ov.style.display=\'none\';delete ov.dataset.hp;delete ov.dataset.qr">بستن</button></div>';ov.style.display='block'}
 const grid=o=>'<div class="g">'+o.map(id=>`<button class="nm" onclick="act({t:${id}})">${av(nm(id))}${e(nm(id))}</button>`).join('')+'</div>';function pickOpts(p){const o=p.opts||[];if(o.length&&typeof o[0]==='string')return '<div class="g">'+o.map(x=>'<button class="nm" onclick="act({t:\''+x+'\'})">'+e(x)+'</button>').join('')+'</div>';return grid(o)}
@@ -2788,10 +2800,11 @@ function render(){const v=V||{phase:'lobby',me:null,players:[],log:[],say:null,r
   const me=v.me,p=v.prompt,n=v.players.length,cr=v.chalReq||{},crOpen=cr&&!cr.d&&Date.now()-(cr.at||0)<31000,crMine=crOpen&&cr.id==me.id,crTarget=crOpen&&(cr.to||[]).includes(me.id),crDone=cr&&cr.d&&Date.now()-(cr.at||0)<9000;
  if(v.phase=='lobby'){h=`<header class="scr-head"><h1>سالن انتظار</h1><span class="badge">${n} بازیکن</span></header><div class="g">`+v.players.map((q,i)=>`<div class="clay nm"><span class="seat">${i+1}</span>${av(q.name)}${e(q.name)}</div>`).join('')+'</div>';
   if(me.host){
+   h+=waitFx('منتظر بازیکنان',n+' تن وارد شدند','🎲');
    if(v.urls&&v.urls.length)h+=`<div class="clay blk c"><p class="mu">QR را اسکن کنید (همه به هات‌اسپات وصل باشند)</p>${qrCards()}</div>`;
    if(n<3)h+='<p class="mu c">حداقل ۳ نفر لازم است (۲ نفر فقط حالت تست).</p>';
    h+=(n>=3?setupPanel(n,"act({a:'start',cfg:CFG})"):'')+(n<=4&&v.sc&&v.sc.length?v.sc.map(s=>`<button onclick="act({a:'start',sc:${s.i}})">🧪 ${s.n}: ${s.c}</button>`).join(''):'')}
-  else h+='<p class="mu c">منتظر شروع بازی توسط میزبان...</p>';
+  else h+=waitFx('منتظر شروع بازی','میزبان بازی را آغاز میکند','🎲');
   h+=`<button onclick="rules()">📖 شرح بازی</button><label class="mu"><input type="checkbox" style="width:auto" ${ls('mf_mute')=='1'?'checked':''} onchange="ls('mf_mute',this.checked?'1':'0')"> بدون صدا (فقط زیرنویس)</label>`}
  else if(v.phase=='end'){h=`<div class="clay card win"><p class="mu">🏆 برندهٔ بازی</p><h1>${v.winner}</h1></div>`+v.players.map(q=>`<div class="clay pl">${av(q.name)}<b>${e(q.name)}</b><span class="mu">${q.rn}${q.alive?'':' (مرده)'}</span></div>`).join('')+(me.host?(v.local?'<button class="big" onclick="location.reload()">بازی جدید</button>':'<button class="big" onclick="act({a:\'reset\'})">بازی جدید</button>'):'')}
  else if(v.local&&v.phase=='reveal'){
@@ -2813,7 +2826,7 @@ function render(){const v=V||{phase:'lobby',me:null,players:[],log:[],say:null,r
       tableHTML(v,v.sp||{},{hostJump:false})+
       '<div class="decision-panel"><h2>چالش را قبل از شما صحبت کند یا بعد از شما؟</h2><div class="decision-actions"><button class="decide before" onclick="act({a:\'chalAns\',d:\'before\'})">'+ic('bolt')+'چالش قبل از من</button><button class="decide after" onclick="act({a:\'chalAns\',d:\'after\'})">'+ic('check')+'چالش بعد از من</button></div></div>';
   }
- else if(p&&p.kind=='wait')h=`<div class="z mu">منتظر بقیه...${p.total?` (${p.n} از ${p.total})`:''}</div>`;
+ else if(p&&p.kind=='wait')h=waitFx('منتظر بقیه...',p.total?`${p.n} از ${p.total}`:'','⏳');
   else if(v.phase=='introday'){
     const sp=v.sp||{cur:-1,q:[],done:[]};
     h=topBar(v,'روز معارفه','قبل از شب معارفه')+
@@ -2840,7 +2853,7 @@ function render(){const v=V||{phase:'lobby',me:null,players:[],log:[],say:null,r
       (mine&&sp.cur>0?'<button onclick="act({a:\'next\'})">تمام شد، نفر بعدی</button>':'')+
       '</div>';
   }
- else h=`<div class="z mu">${me.alive?'منتظر بقیه...':'شما از بازی خارج شده‌اید.'}</div>`;
+ else h=me.alive?waitFx('منتظر بقیه...','','⏳'):`<div class="z mu">شما از بازی خارج شده‌اید.</div>`;
  if(night&&v.rem>0&&p&&!['wait','reveal','cont'].includes(p.kind))h='<div class="act-timer" id="actTimer">'+ic('clock')+'<span>زمان عمل نقش</span><b id="actRem">'+faNum(Math.ceil(v.rem/1000))+' ثانیه</b></div>'+h;
  const playing=!!(v.me&&v.phase!='lobby'&&v.phase!='end');document.body.classList.toggle('ingame',playing);$.innerHTML=playing?'<div class="game-screen">'+h+'</div>':h;
  const hb=document.getElementById('hb');if(hb){const r=RM[cur.role]||RM.cit,on=()=>{ri.innerHTML=roleArt(cur.role);rn.textContent=cur.rn||r[1];rd.textContent=r[2]},off=()=>{ri.textContent='❓';rn.textContent='• • •';rd.textContent=''};
