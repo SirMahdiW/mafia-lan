@@ -150,9 +150,26 @@ input[type="checkbox"]{width:auto;min-height:0}
 /* circular table */
 .table-zone{width:100%;display:flex;justify-content:center;margin:6px 0 10px}
 .table-stage{position:relative;width:min(94vw,400px);aspect-ratio:1;border-radius:50%;--seat:clamp(56px,16vw,72px)}
-.table-stage[data-many="1"]{--seat:clamp(42px,11vw,56px)}
-.table-stage[data-many="1"] .seat-node{padding:5px 17px 4px 2px}
-.table-stage[data-many="1"] .seat-node .av{width:22px;height:22px;font-size:11px}
+.table-stage[data-many="1"]{--seat:clamp(54px,15vw,60px)}
+/* 10+ players: tidy chips seated on the rim, no mic clutter */
+.table-stage[data-many="1"] .mafia-table{inset:18%}
+.table-stage[data-many="1"] .table-core{top:57%}
+.table-stage[data-many="1"] .table-core .crest{width:32px;height:32px;margin-bottom:2px;border-radius:10px}
+.table-stage[data-many="1"] .table-core .crest svg{width:18px;height:18px}
+.table-stage[data-many="1"] .table-core b{font-size:13px;letter-spacing:2px}
+.table-stage[data-many="1"] .table-core span{font-size:9px}
+.table-stage[data-many="1"] .ring-timer{width:64px;height:64px;top:31%}
+.table-stage[data-many="1"] .ring-timer span{font-size:21px}
+.table-stage[data-many="1"] .ring-timer small{font-size:8px}
+.table-stage[data-many="1"] .seat-node{padding:5px 3px 4px;border-radius:14px;gap:1px;border-color:rgba(213,44,255,.3);background:linear-gradient(180deg,rgba(44,25,66,.97),rgba(10,6,18,.99));box-shadow:0 7px 15px rgba(0,0,0,.7),inset 0 1px 0 rgba(255,255,255,.1)}
+.table-stage[data-many="1"] .seat-node .av{width:27px;height:27px;font-size:13px;box-shadow:inset 1px 1px 3px rgba(255,255,255,.22),inset -2px -2px 5px rgba(0,0,0,.6)}
+.table-stage[data-many="1"] .seat-node b{font-size:10px;max-width:52px;line-height:1.2}
+.table-stage[data-many="1"] .seat-node small{font-size:9px;line-height:1.15;max-width:52px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.table-stage[data-many="1"] .seat-node .mic{display:none}
+.table-stage[data-many="1"] .seat-node.on{border-color:var(--violet);box-shadow:0 0 0 2px rgba(213,44,255,.42),0 0 24px rgba(213,44,255,.65),0 8px 18px rgba(0,0,0,.7)}
+.table-stage[data-many="1"] .seat-node.on .av{background:linear-gradient(145deg,#D52CFF,#6A00B8);border-color:#fff;color:#fff}
+.table-stage[data-many="1"] .seat-node.used{border-color:rgba(255,196,92,.72)}
+.table-stage[data-many="1"] .seat-node.dead{opacity:.34;filter:grayscale(.85)}
 .mafia-table{position:absolute;inset:8%;border-radius:50%;border:3px solid var(--gold2);background:radial-gradient(circle at 42% 32%,rgba(217,154,54,.09),transparent 32%),radial-gradient(circle at 62% 72%,rgba(213,44,255,.10),transparent 38%),conic-gradient(from 20deg,#0E0915,#1A1224 18%,#0B0712 36%,#20162C 55%,#09060E 78%,#160F20);box-shadow:0 0 0 5px rgba(217,154,54,.13),0 0 0 10px rgba(8,5,13,.72),0 0 42px rgba(160,0,255,.30),0 0 82px rgba(255,196,92,.16),inset 0 0 46px rgba(0,0,0,.94);overflow:hidden}
 .mafia-table:before{content:"";position:absolute;inset:4%;border-radius:50%;border:1px solid rgba(255,196,92,.28);box-shadow:inset 0 0 0 4px rgba(8,5,13,.5),inset 0 0 0 5px rgba(255,196,92,.12)}
 .mafia-table:after{content:"";position:absolute;inset:0;border-radius:50%;opacity:.62;background:repeating-linear-gradient(118deg,transparent 0 18px,rgba(255,255,255,.045) 19px,transparent 21px),repeating-linear-gradient(38deg,transparent 0 38px,rgba(213,44,255,.06) 39px,transparent 43px),radial-gradient(circle at 50% 50%,transparent 44%,rgba(255,196,92,.08) 62%,transparent 72%)}
@@ -2605,8 +2622,9 @@ function tableHTML(v,s,opt){
     const ang=(-90+360*i/n)*Math.PI/180,xx=(Math.cos(ang)*rad).toFixed(2),yy=(Math.sin(ang)*rad).toFixed(2);
     const cls='seat-node'+(x.alive?'':' dead')+(x.id==cur?' on':'')+(used.includes(x.id)?' used':'');
     const jump=opt.hostJump&&host&&x.alive&&x.id!=cur?' data-jump="1" onclick="act({a:\'jump\',t:'+x.id+'})"':'';
-    const st=x.id==cur?'صحبت':(x.alive?(used.includes(x.id)?'چالش خورده':'منتظر'):'حذف');
-    const mic=x.alive?'<span class="mic'+(x.id==cur?'':' muted')+'">'+IC.mic+'</span>':'';
+    const many=n>8;
+    const st=x.id==cur?'صحبت':(x.alive?(used.includes(x.id)?(many?'چالش':'چالش خورده'):'منتظر'):'حذف');
+    const mic=!many&&x.alive?'<span class="mic'+(x.id==cur?'':' muted')+'">'+IC.mic+'</span>':'';
     return '<div class="'+cls+'" style="--x:'+xx+'%;--y:'+yy+'%"'+jump+'>'+mic+av(faNum(x.id||i+1))+'<b>'+e(x.name)+'</b><small>'+st+'</small></div>';
   }).join('');
   return '<div class="table-zone"><div class="table-stage" data-many="'+(n>8?1:0)+'"><div class="mafia-table"><div class="table-core"><div class="crest">'+IC.mask+'</div><b>MAFIA</b><span>مافیا لن</span></div></div><div class="ring-timer'+low+'" id="ringTimer" style="--pct:'+pct.toFixed(1)+'%"><span id="ringNum">'+faNum(Math.ceil(rem/1000))+'</span><small>ثانیه</small></div>'+seats+'</div></div>';
@@ -2675,7 +2693,7 @@ function connect(){const t=tok||'',id=++esSeq;if(es)es.close();es=new EventSourc
  else if(t&&!V.me){ls('mf_tok','');tok=null}
  render()};es.onerror=()=>{if(!V&&document.getElementById('er'))showErr('ارتباط با سرور قطع شد؛ دوباره تلاش کنید')}}
 const nm=id=>(V.players.find(p=>p.id==id)||{}).name||'';
-const av=n=>`<span class="av">${e(((n||'?').match(/\d+$/)||[(n||'?')[0]])[0])}</span>`;
+const av=n=>{const s=String(n||'?'),m=s.match(/[0-9\u06F0-\u06F9]+$/);return `<span class="av">${e(m?m[0]:(s[0]||'?'))}</span>`};
 function qrSvg(u){try{const q=qrcode(0,'M');q.addData(u);q.make();return q.createSvgTag({cellSize:4,margin:0,scalable:true})}catch(x){return ''}}
 const grid=o=>'<div class="g">'+o.map(id=>`<button class="nm" onclick="act({t:${id}})">${av(nm(id))}${e(nm(id))}</button>`).join('')+'</div>';function pickOpts(p){const o=p.opts||[];if(o.length&&typeof o[0]==='string')return '<div class="g">'+o.map(x=>'<button class="nm" onclick="act({t:\''+x+'\'})">'+e(x)+'</button>').join('')+'</div>';return grid(o)}
 
@@ -2824,7 +2842,7 @@ function render(){const v=V||{phase:'lobby',me:null,players:[],log:[],say:null,r
   ['touchstart','mousedown'].forEach(x=>hb.addEventListener(x,ev=>{ev.preventDefault();on()}));['touchend','touchcancel','mouseup','mouseleave'].forEach(x=>hb.addEventListener(x,off))}
  pz.style.display=v.paused?'flex':'none';pz.innerHTML=v.paused?'⏸ بازی متوقف شد'+(me.host?'<button class="big" onclick="act({a:\'resume\'})">ادامه بازی ▶</button>':''):'';
   hcf.innerHTML=IC.gear;hcf.style.display=me&&me.host?'flex':'none';
-  nb.innerHTML=IC.book+'<span>not</span>';
+  nb.innerHTML=IC.book+'<span>note</span>';
   if(ov.dataset.hp&&ov.style.display=='block'&&!ov.dataset.gs)hostPanel();buzz(v);speak(v.say)}
 let lastBuzz='';function buzz(v){if(v.local||!v.me)return;const mine=v.phase=='day'&&v.sp&&v.sp.cur==v.me.id,p=v.prompt,k=mine?'turn'+v.sp.cur+v.night:(p&&p.kind!='wait'&&p.kind!='reveal'?JSON.stringify(p)+v.phase:'');if(k&&k!=lastBuzz){try{navigator.vibrate&&navigator.vibrate([200,100,200])}catch(x){}}lastBuzz=k}
 setInterval(()=>{if(V&&V.rem){const ms=Math.max(0,(V.paused?V.rem:V.rem-(Date.now()-V.t0))),s=Math.round(ms/1000);tm.textContent=Math.floor(s/60)+':'+String(s%60).padStart(2,'0');const rt=document.getElementById('ringTimer'),rn=document.getElementById('ringNum');if(rt){const total=Math.max(1000,Math.round((V.speakSec||30)*1000));rt.style.setProperty('--pct',Math.min(100,ms/total*100).toFixed(1)+'%');rt.classList.toggle('low',ms>0&&ms<6000)}if(rn)rn.textContent=faNum(Math.ceil(ms/1000));const ar=document.getElementById('actRem'),at=document.getElementById('actTimer');if(ar)ar.textContent=faNum(Math.ceil(ms/1000))+' ثانیه';if(at)at.classList.toggle('low',ms>0&&ms<6000)}},500);
@@ -2841,7 +2859,7 @@ async function join(){unlock();const el=document.getElementById('nm'),btn=docume
  tok=r.token;ls('mf_tok',tok);connect();
   const inLobby=await waitLobby(8000);
   if(!inLobby)showErr('ورود ثبت شد ولی سالن بازی دریافت نشد؛ دوباره تلاش کنید')}
-nb.innerHTML=IC.book+'<span>not</span>';render();
+nb.innerHTML=IC.book+'<span>note</span>';render();
 if(tok){const st=tok;post('/join',{token:st,host:HQ}).then(r=>{if(r&&r.token){connect()}else{if(tok===st){tok=null;ls('mf_tok','');}connect()}})}else connect();
 loadRef();loadGuides();
 </script></body></html>
