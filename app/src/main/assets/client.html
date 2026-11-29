@@ -249,9 +249,9 @@ input[type="checkbox"]{width:auto;min-height:0}
 /* fixed chrome */
 #tm{display:none}
 #gv,#pb{display:none !important}
-.corner-btn{position:fixed;top:calc(10px + env(safe-area-inset-top,0px));height:46px;min-height:46px;padding:0 15px;margin:0;z-index:7;display:flex;align-items:center;justify-content:center;gap:8px;border-radius:999px;font-size:12px;font-weight:800;letter-spacing:.3px;color:#fff;background:rgba(16,8,25,.72);-webkit-backdrop-filter:blur(14px) saturate(140%);backdrop-filter:blur(14px) saturate(140%);box-shadow:0 8px 26px rgba(0,0,0,.42),inset 0 1px 0 rgba(255,255,255,.2),inset 0 -1px 0 rgba(0,0,0,.4);transition:transform .16s var(--ease),box-shadow .2s var(--ease),border-color .2s var(--ease)}
+.corner-btn{position:fixed;top:calc(10px + env(safe-area-inset-top,0px));left:auto;right:auto;width:104px;min-width:104px;height:46px;min-height:46px;padding:0 12px;margin:0;z-index:7;display:flex;align-items:center;justify-content:center;gap:0;border-radius:999px;font-size:12px;font-weight:800;letter-spacing:.3px;color:#fff;background:rgba(16,8,25,.72);-webkit-backdrop-filter:blur(14px) saturate(140%);backdrop-filter:blur(14px) saturate(140%);box-shadow:0 8px 26px rgba(0,0,0,.42),inset 0 1px 0 rgba(255,255,255,.2),inset 0 -1px 0 rgba(0,0,0,.4);transition:transform .16s var(--ease),box-shadow .2s var(--ease),border-color .2s var(--ease)}
 .corner-btn:active{transform:scale(.94)}
-.corner-btn .ico{width:18px;height:18px;color:inherit;flex:none}
+.corner-btn svg{display:none!important}
 .corner-btn span{line-height:1;position:relative;top:-.5px}
 #nb{left:14px;border:1px solid rgba(255,196,92,.62);color:var(--gold2);box-shadow:0 8px 26px rgba(217,154,54,.22),inset 0 1px 0 rgba(255,255,255,.24),inset 0 -1px 0 rgba(0,0,0,.45)}
 #nb span{color:#fff}
@@ -2915,8 +2915,8 @@ function render(){const v=V||{phase:'lobby',me:null,players:[],log:[],say:null,r
  const hb=document.getElementById('hb');if(hb){const r=RM[cur.role]||RM.cit,on=()=>{ri.innerHTML=roleArt(cur.role);rn.textContent=cur.rn||r[1];rd.textContent=r[2]},off=()=>{ri.textContent='❓';rn.textContent='• • •';rd.textContent=''};
   ['touchstart','mousedown'].forEach(x=>hb.addEventListener(x,ev=>{ev.preventDefault();on()}));['touchend','touchcancel','mouseup','mouseleave'].forEach(x=>hb.addEventListener(x,off))}
  pz.style.display=v.paused?'flex':'none';pz.innerHTML=v.paused?'⏸ بازی متوقف شد'+(me.host?'<button class="big" onclick="act({a:\'resume\'})">ادامه بازی ▶</button>':''):'';
-  hcf.innerHTML=IC.gear+'<span>میزبان</span>';hcf.style.display=me&&me.host?'flex':'none';
-  nb.innerHTML=IC.book+'<span>note</span>';
+  hcf.innerHTML='<span>میزبان</span>';hcf.style.display=me&&me.host?'flex':'none';
+  nb.innerHTML='<span>note</span>';
   if(ov.dataset.hp&&ov.style.display=='block'&&!ov.dataset.gs&&!ov.dataset.qr&&!ov.dataset.voice)hostPanel();maybePick(v);buzz(v);speak(v.say)}
 let lastBuzz='';function buzz(v){if(v.local||!v.me)return;const mine=v.phase=='day'&&v.sp&&v.sp.cur==v.me.id,p=v.prompt,k=mine?'turn'+v.sp.cur+v.night:(p&&p.kind!='wait'&&p.kind!='reveal'?JSON.stringify(p)+v.phase:'');if(k&&k!=lastBuzz){try{navigator.vibrate&&navigator.vibrate([200,100,200])}catch(x){}}lastBuzz=k}
 setInterval(()=>{if(V&&V.rem){const ms=Math.max(0,(V.paused?V.rem:V.rem-(Date.now()-V.t0))),s=Math.round(ms/1000);tm.textContent=Math.floor(s/60)+':'+String(s%60).padStart(2,'0');const rt=document.getElementById('ringTimer'),rn=document.getElementById('ringNum');if(rt){const total=Math.max(1000,Math.round((V.speakSec||30)*1000));rt.style.setProperty('--pct',Math.min(100,ms/total*100).toFixed(1)+'%');rt.classList.toggle('low',ms>0&&ms<6000)}if(rn)rn.textContent=faNum(Math.ceil(ms/1000));const ar=document.getElementById('actRem'),at=document.getElementById('actTimer');if(ar)ar.textContent=faNum(Math.ceil(ms/1000))+' ثانیه';if(at)at.classList.toggle('low',ms>0&&ms<6000)}},500);
@@ -2934,7 +2934,7 @@ async function join(){unlock();const el=document.getElementById('nm'),btn=docume
  tok=r.token;ls('mf_tok',tok);connect();
   const inLobby=await waitLobby(8000);
   if(!inLobby)showErr('ورود ثبت شد ولی سالن بازی دریافت نشد؛ دوباره تلاش کنید')}
-nb.innerHTML=IC.book+'<span>note</span>';render();
+nb.innerHTML='<span>note</span>';render();
 if(tok){const st=tok;post('/join',{token:st,name:ls('mf_name')||'',host:HQ}).then(r=>{if(r&&r.token){tok=r.token;ls('mf_tok',tok);connect()}else{if(tok===st){tok=null;ls('mf_tok','');}connect()}})}else connect();
 loadRef();loadGuides();
 </script></body></html>
