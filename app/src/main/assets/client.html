@@ -311,7 +311,7 @@ body.nt .tg{background:#0A0610;border-color:rgba(160,0,255,.18)}
 body.nt .tg:after{background:linear-gradient(145deg,#4A4258,#2A2434)}
 body.nt .tg.on{background:rgba(160,0,255,.3);border-color:rgba(213,44,255,.5)}
 body.nt .tg.on:after{background:linear-gradient(145deg,#E977FF,#A000FF)}
-</style></head><body><div id="app"></div><div id="tm"></div><div id="sb"></div><div id="ov"></div><div id="pk"></div><button id="hcf" class="corner-btn" onclick="hostPanel()" aria-label="کنترل میزبان"></button><button id="nb" class="corner-btn" onclick="notesPanel()" aria-label="یادداشت"></button><div id="pz"></div><button id="pb" onclick="act({a:'pause'})" aria-label="توقف بازی"></button>
+</style></head><body><div id="app"></div><div id="tm"></div><div id="sb"></div><div id="ov"></div><button id="hcf" class="corner-btn" onclick="hostPanel()" aria-label="کنترل میزبان"></button><button id="nb" class="corner-btn" onclick="notesPanel()" aria-label="یادداشت"></button><div id="pz"></div><button id="pb" onclick="act({a:'pause'})" aria-label="توقف بازی"></button>
 <script>
 //---------------------------------------------------------------------
 //
@@ -2714,7 +2714,7 @@ let CHAL_SENT=null;
 const postAct=m=>post('/act',{token:tok,m:(V&&V.local&&!m.a&&m.as===undefined)?Object.assign({as:V.actor},m):m});
 const act=m=>{if(m&&m.a==='chal'&&V&&V.me){CHAL_SENT={by:V.me.name,t:Date.now(),id:V.me.id};render()}return postAct(m)};
 const AU=new Audio(),unlock=()=>{try{AU.src='data:audio/wav;base64,UklGRiQAAABXQVZFZm10IBAAAAABAAEAESsAABErAAABAAgAZGF0YQAAAAA=';AU.play().catch(()=>{})}catch(x){}};
-function speak(s){if(!s||s.n==lastSay)return;lastSay=s.n;sb.textContent=s.t;if(ls('mf_mute')=='1'||(V&&V.local&&!V.voice))return;
+function speak(s){if(!s||s.n==lastSay)return;lastSay=s.n;sb.textContent=/بخواب/.test(s.t||'')?'':s.t;if(ls('mf_mute')=='1'||(V&&V.local&&!V.voice))return;
  const tts=()=>{try{const v=speechSynthesis.getVoices().find(v=>v.lang.toLowerCase().startsWith('fa'));if(!v)return;const u=new SpeechSynthesisUtterance(s.t);u.voice=v;u.lang='fa-IR';u.rate=.8;u.pitch=.7;speechSynthesis.cancel();speechSynthesis.speak(u)}catch(x){}};
  if(!s.k)return tts();AU.onerror=tts;AU.src='/audio/'+String(s.k).padStart(2,'0')+'.mp3';AU.play().catch(tts)}
 let esSeq=0;
@@ -2730,36 +2730,6 @@ function qrCards(){const us=((V&&V.urls)||[]).slice().sort((a,b)=>(b.includes('1
 function showQR(){ov.dataset.hp=1;ov.dataset.qr=1;delete ov.dataset.gs;ov.innerHTML='<div class="host-panel"><h1>ورود بازیکنان</h1><p class="mu c">همه به هاتاسپات میزبان وصل شوند، سپس QR را اسکن کنند. بازگشت به بازی نیازی به اسکن دوباره ندارد.</p>'+qrCards()+'<button class="big" onclick="delete ov.dataset.qr;hostPanel()">بازگشت به کنترل میزبان</button><button class="big" onclick="ov.style.display=\'none\';delete ov.dataset.hp;delete ov.dataset.qr">بستن</button></div>';ov.style.display='block'}
 const grid=o=>'<div class="g">'+o.map(id=>`<button class="nm" onclick="act({t:${id}})">${av(nm(id))}${e(nm(id))}</button>`).join('')+'</div>';function pickOpts(p){const o=p.opts||[];if(o.length&&typeof o[0]==='string')return '<div class="g">'+o.map(x=>'<button class="nm" onclick="act({t:\''+x+'\'})">'+e(x)+'</button>').join('')+'</div>';return grid(o)}
 
-let pickKey='';
-function openPick(){pickKey='';maybePick(V)}
-function pickNext(id){
-  const sp=(V&&V.sp)||{},msg={a:'pick',t:id};
-  if(V&&V.local&&sp.cur>0)msg.as=sp.cur;
-  pickKey=''+V.phase+V.night+sp.cur+id;
-  document.getElementById('pk').classList.remove('on');
-  postAct(msg);
-}
-function skipPick(){
-  const sp=(V&&V.sp)||{},v=V||{};
-  pickKey=''+v.phase+v.night+sp.cur+(v.pick||0);
-  document.getElementById('pk').classList.remove('on');
-  act({a:'next'});
-}
-function maybePick(v){
-  const pk=document.getElementById('pk'),sp=v.sp||{},cur=sp.cur||-1;
-  if(!pk||!v.me)return;
-  const key=''+v.phase+v.night+cur+(v.pick||0);
-  const day=v.phase==='day'||v.phase==='introday';
-  const mine=v.me.id===cur||(v.local&&v.me.host);
-  if(!day||cur<=0||!mine||(v.chalReq&&!v.chalReq.d)){pk.classList.remove('on');return}
-  if(key===pickKey)return;
-  pickKey=key;
-  const done=sp.done||[],opts=v.players.filter(x=>x.alive&&x.id!==cur&&!done.includes(x.id));
-  pk.innerHTML='<div class="pick-card"><h2>چه کسی بعد از شما صحبت کند؟</h2><p class="mu c">گوینده: '+e(nm(cur))+'</p>'+
-    '<div class="pick-grid">'+(opts.length?opts.map(x=>'<button class="'+(v.pick===x.id?'sel':'')+'" onclick="pickNext('+x.id+')">'+av(nm(x.id))+e(nm(x.id))+'</button>').join(''):'<p class="mu c">کسی باقی نمانده است.</p>')+'</div>'+
-    '<div class="pick-foot"><button class="big" onclick="skipPick()">پیشفرض: نفر بعدی در صف</button><button onclick="document.getElementById(\'pk\').classList.remove(\'on\')">فعلاً نه</button></div></div>';
-  pk.classList.add('on');
-}
 function playArman(){
   unlock();
   if(V&&V.local)V.voice=true;
@@ -2797,7 +2767,7 @@ function hostPanel(){
   acts.push('<button class="big" onclick="playArman()">'+ic('mega')+'Arman</button>');
   acts.push(b(ic('book')+'قوانین بازی',"rules()"));
   acts.push(b(ls('mf_mute')=='1'?'🔊 صدا روشن':'🔇 بدون صدا',"ls('mf_mute',ls('mf_mute')=='1'?'0':'1')"));
-  let seats='<h2>مدیریت بازیکنان</h2><div class="hp-grid">'+v.players.map(x=>b(e(x.name)+' ('+(x.alive?'حذف':'برگردان')+')',"act({a:'"+(x.alive?'elim':'revive')+"',t:"+x.id+"})")).join('')+'</div>';
+  let seats=(v.phase=='lobby'?'':'<h2>شروع صحبت روز بعد</h2><div class="host-note">آخرین نفری که روز قبل صحبت را آغاز کرد: '+(v.lastStarter>0?e(nm(v.lastStarter)):'—')+'. نفر بعدی را برای شروع انتخاب کن؛ بقیه به ترتیب شماره دنبال میشوند.</div><div class="hp-grid">'+v.players.filter(x=>x.alive).map(x=>b(e(nm(x.id)),"act({a:'setstart',t:"+x.id+"})")).join('')+'</div>')+'<h2>مدیریت بازیکنان</h2><div class="hp-grid">'+v.players.map(x=>b(e(x.name)+' ('+(x.alive?'حذف':'برگردان')+')',"act({a:'"+(x.alive?'elim':'revive')+"',t:"+x.id+"})")).join('')+'</div>';
   if(v.phase=='day'){
     const others=v.players.filter(x=>x.alive&&x.id!=s.cur);
     seats+='<h2>جابهجایی نوبت</h2><div class="hp-grid">'+(others.length?others.map(x=>b(e(x.name),"act({a:'jump',t:"+x.id+"})")).join(''):'<div class="host-note">کسی برای جابهجایی نیست.</div>')+'</div>';
@@ -2851,7 +2821,7 @@ function render(){const v=V||{phase:'lobby',me:null,players:[],log:[],say:null,r
     <nav class="home-nav"><button class="nav-card" onclick="rules()">${ic('book')}<b>شرح بازی</b></button><button class="nav-card" onclick="roleBook()">${ic('cards')}<b>کتاب نقشها</b></button><button class="nav-card" onclick="guideBook()">${ic('grad')}<b>آموزش</b></button></nav>
   </div>`;
   }
-  const me=v.me,p=v.prompt,n=v.players.length,cr=v.chalReq||{},crOpen=cr&&!cr.d&&Date.now()-(cr.at||0)<31000,crMine=crOpen&&cr.id==me.id,crTarget=crOpen&&(cr.to||[]).includes(me.id),crDone=cr&&cr.d&&Date.now()-(cr.at||0)<9000;
+  const me=v.me,p=v.prompt,n=v.players.length,cr=v.chalReq||{},crOpen=cr&&!cr.d&&Date.now()-(cr.at||0)<31000,crMine=crOpen&&cr.id==me.id,crTarget=crOpen&&(cr.to||[]).includes(me.id)&&cr.id!=me.id,crDone=cr&&cr.d&&Date.now()-(cr.at||0)<9000;
  if(v.phase=='lobby'){h=`<header class="scr-head"><h1>سالن انتظار</h1><span class="badge">${n} بازیکن</span></header><div class="g">`+v.players.map((q,i)=>`<div class="clay nm"><span class="seat">${i+1}</span>${av(q.name)}${e(q.name)}</div>`).join('')+'</div>';
   if(me.host){
    h+=waitFx('منتظر بازیکنان',n+' تن وارد شدند','🎲');
@@ -2904,10 +2874,8 @@ function render(){const v=V||{phase:'lobby',me:null,players:[],log:[],say:null,r
       (crDone?'<div class="req-card">'+ic('check')+'<div><b>چالش بعد از گوینده پذیرفته شد</b><span>'+e(cr.by)+'</span></div></div>':'')+
       '<div class="control-dock">'+
       (canChal?'<button class="chal" onclick="act({a:\'chal\'})">'+ic('bolt')+'چالش بده</button>':'')+
-      (mine&&sp.cur>0?'<button onclick="openPick()">انتخاب گویندهٔ بعدی</button>':'')+
       (mine&&sp.cur>0?'<button onclick="act({a:\'next\'})">تمام شد، نفر بعدی</button>':'')+
-      '</div>'+
-      (v.pick?'<p class="mu c">نفر بعدی: '+e(nm(v.pick))+'</p>':'');
+      '</div>';
   }
  else h=me.alive?waitFx('منتظر بقیه...','','⏳'):`<div class="z mu">شما از بازی خارج شده‌اید.</div>`;
  if(night&&v.rem>0&&p&&!['wait','reveal','cont'].includes(p.kind))h='<div class="act-timer" id="actTimer">'+ic('clock')+'<span>زمان عمل نقش</span><b id="actRem">'+faNum(Math.ceil(v.rem/1000))+' ثانیه</b></div>'+h;
@@ -2917,7 +2885,7 @@ function render(){const v=V||{phase:'lobby',me:null,players:[],log:[],say:null,r
  pz.style.display=v.paused?'flex':'none';pz.innerHTML=v.paused?'⏸ بازی متوقف شد'+(me.host?'<button class="big" onclick="act({a:\'resume\'})">ادامه بازی ▶</button>':''):'';
   hcf.innerHTML='<span>میزبان</span>';hcf.style.display=me&&me.host?'flex':'none';
   nb.innerHTML='<span>note</span>';
-  if(ov.dataset.hp&&ov.style.display=='block'&&!ov.dataset.gs&&!ov.dataset.qr&&!ov.dataset.voice)hostPanel();maybePick(v);buzz(v);speak(v.say)}
+  if(ov.dataset.hp&&ov.style.display=='block'&&!ov.dataset.gs&&!ov.dataset.qr&&!ov.dataset.voice)hostPanel();buzz(v);speak(v.say)}
 let lastBuzz='';function buzz(v){if(v.local||!v.me)return;const mine=v.phase=='day'&&v.sp&&v.sp.cur==v.me.id,p=v.prompt,k=mine?'turn'+v.sp.cur+v.night:(p&&p.kind!='wait'&&p.kind!='reveal'?JSON.stringify(p)+v.phase:'');if(k&&k!=lastBuzz){try{navigator.vibrate&&navigator.vibrate([200,100,200])}catch(x){}}lastBuzz=k}
 setInterval(()=>{if(V&&V.rem){const ms=Math.max(0,(V.paused?V.rem:V.rem-(Date.now()-V.t0))),s=Math.round(ms/1000);tm.textContent=Math.floor(s/60)+':'+String(s%60).padStart(2,'0');const rt=document.getElementById('ringTimer'),rn=document.getElementById('ringNum');if(rt){const total=Math.max(1000,Math.round((V.speakSec||30)*1000));rt.style.setProperty('--pct',Math.min(100,ms/total*100).toFixed(1)+'%');rt.classList.toggle('low',ms>0&&ms<6000)}if(rn)rn.textContent=faNum(Math.ceil(ms/1000));const ar=document.getElementById('actRem'),at=document.getElementById('actTimer');if(ar)ar.textContent=faNum(Math.ceil(ms/1000))+' ثانیه';if(at)at.classList.toggle('low',ms>0&&ms<6000)}},500);
 let joining=false;

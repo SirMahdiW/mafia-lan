@@ -114,6 +114,8 @@ class Engine(
     @Volatile private var stopGame = false
     private var dayNo = 0
     private var speakStart = 0   // تصادفی در هر بازی: اولین گوینده همیشه یک نفر نباشد
+    private var dayStartId = -1  // اولین گویندهٔ روز را میزبان تعیین میکند
+    private var lastDayStarter = -1
     private val awayTokens = HashSet<String>()  // اتصال بسته شده؛ قابل بازگشت با همان نام
     @Volatile var isActive: (String) -> Boolean = { false } // توسط سرور تنظیم می‌شود
     @Volatile private var local = false
@@ -212,6 +214,7 @@ class Engine(
         phase = "reveal"
         // نقطهٔ شروع نوبت صحبت در هر بازی تصادفی است (همیشه بازیکن ۱ نباشد)
         speakStart = if (pl.isEmpty()) 0 else kotlin.random.Random.nextInt(pl.size)
+        dayStartId = -1; lastDayStarter = -1
         dayNo = 0
         Thread { run() }.start()
         return true
@@ -285,6 +288,7 @@ class Engine(
         return Json.write(mapOf(
             "local" to true, "voice" to voice, "manual" to manual, "defense" to defense, "phase" to phase, "say" to saying, "night" to night, "winner" to winner, "log" to log.takeLast(5),
             "chal" to chalUsed.toList(), "chalReq" to chalReq, "chalWait" to chalPending.size, "pick" to pickedNext,
+            "dayStart" to dayStartId, "lastStarter" to lastDayStarter,
             "rem" to (if (endsAt > 0) maxOf(0L, endsAt - System.currentTimeMillis()) else 0L), "paused" to paused, "speakSec" to speakMs / 1000,
             "sp" to (if (phase == "day" || phase == "introday") mapOf("cur" to speaker, "q" to queue.toList(), "done" to spoken.toList()) else null),
             "players" to pl.map { mapOf("id" to it.id, "name" to it.name, "alive" to it.alive, "seen" to it.seen, "role" to it.role, "rn" to Roles.names[it.role], "m" to (if (Roles.isM(it.role)) 1 else 0)) },
@@ -304,6 +308,7 @@ class Engine(
             "sp" to (if (phase == "day" || phase == "introday") mapOf("cur" to speaker, "q" to queue.toList(), "done" to spoken.toList()) else null), "night" to night, "winner" to winner,
             "log" to log.takeLast(5),
             "chal" to chalUsed.toList(), "chalReq" to chalReq, "chalWait" to chalPending.size, "pick" to pickedNext,
+            "dayStart" to dayStartId, "lastStarter" to lastDayStarter,
             "me" to me?.let { mapOf("id" to it.id, "name" to it.name, "role" to it.role, "rn" to Roles.names[it.role], "alive" to it.alive, "host" to it.host, "m" to (if (Roles.isM(it.role)) 1 else 0)) },
             "players" to pl.map { mapOf("id" to it.id, "name" to it.name, "alive" to it.alive, "seen" to it.seen, "rn" to (if (end) Roles.names[it.role] else null)) },
             "prompt" to (if (me != null && pd != null && pd.who.contains(me.id)) pd.vf(me) else null),
@@ -425,22 +430,12 @@ class Engine(
                 paused = false; push()
             } else if (a == "next" && (phase == "day" || phase == "introday") && (me.host || me.id == speaker)) {
                 turn?.countDown()
-            } else if (a == "pick" && (phase == "day" || phase == "introday") &&
-                (me.id == speaker || (local && me.host))) {
-                // گویندهٔ فعلی تعیین میکند که پس از او چه کسی صحبت کند.
+            } else if (a == "setstart" && me.host && phase != "lobby" && phase != "end") {
+                // میزبان تعیین میکند که روز بعد صحبت با چه کسی آغاز شود.
                 val id = (m["t"] as? Number)?.toInt()
-                val q = id?.let { byId(it) }
-                val waitingAnswer = chalReq != null && chalReq!!["d"] == null
-                if (!waitingAnswer && id != null && id > 0 && id != speaker && q != null && q.alive &&
-                    !spoken.contains(id)) {
-                    var pos = 0
-                    if (chalReq != null) {
-                        val ch = (chalReq!!["id"] as? Number)?.toInt()
-                        if (ch != null && queue.firstOrNull() == ch) pos = 1
-                    }
-                    queue.remove(id)
-                    queue.add(pos.coerceAtMost(queue.size), id)
-                    pickedNext = id
+                if (id != null && byId(id)?.alive == true) {
+                    dayStartId = id
+                    log.add("شروع صحبت روز بعد: " + (byId(id)?.name ?: ""))
                     push()
                 }
             } else if (a == "voice" && me.host && phase != "lobby" && phase != "end") {
@@ -475,6 +470,7 @@ class Engine(
                 chalPending.clear(); chalDecisions.clear(); chalCarry.clear()
                 awayTokens.clear()
                 pickedNext = null; speaker = -1; turn = null; endDay = false
+                dayStartId = -1; lastDayStarter = -1
                 chalFreeze = false; chalFrozenRem = 0L
                 onReset(); push()
             } else if (a == "chalAns" && phase == "day" && chalReq != null && chalAnswer == null &&
@@ -500,7 +496,7 @@ class Engine(
                 chalUsed.add(me.id)
                 val spId = speaker
                 val hostId = pl.firstOrNull { it.host && it.alive }?.id ?: -1
-                val targets = if (hostId > 0 && hostId != spId) listOf(spId, hostId) else listOf(spId)
+                val targets = listOf(spId, hostId).filter { it > 0 && it != me.id }.distinct()
                 val left = maxOf(1000L, endsAt - System.currentTimeMillis())
                 val req = mapOf("id" to me.id, "by" to me.name, "to" to targets,
                     "at" to System.currentTimeMillis(), "left" to left)
@@ -1140,7 +1136,15 @@ class Engine(
         silenced = null
         if (sil != null) synchronized(lock) { log.add((byId(sil)?.name ?: "") + " امروز ساکت است.") }
         val ids = alive().map { it.id }.filter { it != sil }
-        val st = if (ids.isEmpty()) 0 else (speakStart + dayNo) % ids.size
+        val st = if (ids.isEmpty()) 0 else {
+            val chosen = ids.indexOf(dayStartId)
+            if (chosen >= 0) chosen else {
+                val fallback = if (lastDayStarter > 0) ids.indexOf(lastDayStarter) + 1 else (speakStart + dayNo) % ids.size
+                if (fallback in ids.indices) fallback else 0
+            }
+        }
+        dayStartId = -1
+        lastDayStarter = ids.getOrNull(st) ?: -1
         synchronized(lock) { dayNo++; phase = "day"; queue.clear(); queue.addAll(ids.drop(st) + ids.take(st)); spoken.clear(); endDay = false; pickedNext = null }
         say(3, "روز شد. همه چشم‌ها را باز کنید.", false)
         if (manual) askCont("روز شد؛ همه چشم‌ها را باز کنید. (بعد از ادامه، نوبت صحبت‌ها شروع می‌شود)")
