@@ -165,6 +165,9 @@ input[type="checkbox"]{width:auto;min-height:0}
 .table-stage[data-many="1"] .seat-node .av{width:27px;height:27px;font-size:13px;box-shadow:inset 1px 1px 3px rgba(255,255,255,.22),inset -2px -2px 5px rgba(0,0,0,.6)}
 .table-stage[data-many="1"] .seat-node b{font-size:10px;max-width:52px;line-height:1.2}
 .table-stage[data-many="1"] .seat-node small{font-size:9px;line-height:1.15;max-width:52px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.table-stage[data-many="1"] .seat-node small .wdot{display:inline-block;width:6px;height:6px;border-radius:50%;background:rgba(185,175,197,.45);vertical-align:middle}
+.table-stage[data-many="1"] .seat-node.on small{color:var(--violet);font-weight:800}
+.table-stage[data-many="1"] .seat-node.dead small{color:#6F647D}
 .table-stage[data-many="1"] .seat-node .mic{display:none}
 .table-stage[data-many="1"] .seat-node.on{border-color:var(--violet);box-shadow:0 0 0 2px rgba(213,44,255,.42),0 0 24px rgba(213,44,255,.65),0 8px 18px rgba(0,0,0,.7)}
 .table-stage[data-many="1"] .seat-node.on .av{background:linear-gradient(145deg,#D52CFF,#6A00B8);border-color:#fff;color:#fff}
@@ -2623,7 +2626,8 @@ function tableHTML(v,s,opt){
     const cls='seat-node'+(x.alive?'':' dead')+(x.id==cur?' on':'')+(used.includes(x.id)?' used':'');
     const jump=opt.hostJump&&host&&x.alive&&x.id!=cur?' data-jump="1" onclick="act({a:\'jump\',t:'+x.id+'})"':'';
     const many=n>8;
-    const st=x.id==cur?'صحبت':(x.alive?(used.includes(x.id)?(many?'چالش':'چالش خورده'):'منتظر'):'حذف');
+    const waited=many?'<span class="wdot"></span>':'منتظر';
+    const st=x.id==cur?'صحبت':(x.alive?(used.includes(x.id)?(many?'چالش':'چالش خورده'):waited):'حذف');
     const mic=!many&&x.alive?'<span class="mic'+(x.id==cur?'':' muted')+'">'+IC.mic+'</span>':'';
     return '<div class="'+cls+'" style="--x:'+xx+'%;--y:'+yy+'%"'+jump+'>'+mic+av(faNum(x.id||i+1))+'<b>'+e(x.name)+'</b><small>'+st+'</small></div>';
   }).join('');
