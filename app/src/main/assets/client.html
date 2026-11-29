@@ -2697,6 +2697,8 @@ function connect(){const t=tok||'',id=++esSeq;if(es)es.close();es=new EventSourc
 const nm=id=>(V.players.find(p=>p.id==id)||{}).name||'';
 const av=n=>{const s=String(n||'?'),m=s.match(/[0-9\u06F0-\u06F9]+$/);return `<span class="av">${e(m?m[0]:(s[0]||'?'))}</span>`};
 function qrSvg(u){try{const q=qrcode(0,'M');q.addData(u);q.make();return q.createSvgTag({cellSize:4,margin:0,scalable:true})}catch(x){return ''}}
+function qrCards(){const us=((V&&V.urls)||[]).slice().sort((a,b)=>(b.includes('192.168.')-a.includes('192.168.'))).slice(0,3);return us.length?us.map(u=>`<div style="margin:10px 0"><div style="display:inline-block;background:#fff;padding:10px;border-radius:18px;width:190px">${qrSvg(u)}</div><p dir="ltr"><b>${u}</b></p></div>`).join(''):'<p class="mu c">آدرس شبکه در دسترس نیست؛ هاتاسپات میزبان را روشن کنید.</p>'}
+function showQR(){ov.dataset.hp=1;ov.dataset.qr=1;delete ov.dataset.gs;ov.innerHTML='<div class="host-panel"><h1>ورود بازیکنان</h1><p class="mu c">همه به هاتاسپات میزبان وصل شوند، سپس QR را اسکن کنند. بازگشت به بازی نیازی به اسکن دوباره ندارد.</p>'+qrCards()+'<button class="big" onclick="delete ov.dataset.qr;hostPanel()">بازگشت به کنترل میزبان</button><button class="big" onclick="ov.style.display=\'none\';delete ov.dataset.hp;delete ov.dataset.qr">بستن</button></div>';ov.style.display='block'}
 const grid=o=>'<div class="g">'+o.map(id=>`<button class="nm" onclick="act({t:${id}})">${av(nm(id))}${e(nm(id))}</button>`).join('')+'</div>';function pickOpts(p){const o=p.opts||[];if(o.length&&typeof o[0]==='string')return '<div class="g">'+o.map(x=>'<button class="nm" onclick="act({t:\''+x+'\'})">'+e(x)+'</button>').join('')+'</div>';return grid(o)}
 
 function host(){
@@ -2727,6 +2729,7 @@ function hostPanel(){
       acts.push(b('چالش بعد از من',"act({a:'chalAns',d:'after'})",'decide after'));
     }
   }
+  acts.push('<button class="big" onclick="showQR()">'+ic('phone')+'نمایش مجدد QR</button>');
   acts.push(b(ic('book')+'قوانین بازی',"rules()"));
   acts.push(b(ls('mf_mute')=='1'?'🔊 صدا روشن':'🔇 بدون صدا',"ls('mf_mute',ls('mf_mute')=='1'?'0':'1')"));
   let seats='<h2>مدیریت بازیکنان</h2><div class="hp-grid">'+v.players.map(x=>b(e(x.name)+' ('+(x.alive?'حذف':'برگردان')+')',"act({a:'"+(x.alive?'elim':'revive')+"',t:"+x.id+"})")).join('')+'</div>';
@@ -2785,7 +2788,7 @@ function render(){const v=V||{phase:'lobby',me:null,players:[],log:[],say:null,r
   const me=v.me,p=v.prompt,n=v.players.length,cr=v.chalReq||{},crOpen=cr&&!cr.d&&Date.now()-(cr.at||0)<31000,crMine=crOpen&&cr.id==me.id,crTarget=crOpen&&(cr.to||[]).includes(me.id),crDone=cr&&cr.d&&Date.now()-(cr.at||0)<9000;
  if(v.phase=='lobby'){h=`<header class="scr-head"><h1>سالن انتظار</h1><span class="badge">${n} بازیکن</span></header><div class="g">`+v.players.map((q,i)=>`<div class="clay nm"><span class="seat">${i+1}</span>${av(q.name)}${e(q.name)}</div>`).join('')+'</div>';
   if(me.host){
-   if(v.urls&&v.urls.length)h+=`<div class="clay blk c"><p class="mu">QR را اسکن کنید (همه به هات‌اسپات وصل باشند)</p>${v.urls.slice().sort((a,b)=>(b.includes('192.168.')-a.includes('192.168.'))).slice(0,3).map(u=>`<div style="margin:10px 0"><div style="display:inline-block;background:#fff;padding:10px;border-radius:18px;width:190px">${qrSvg(u)}</div><p dir="ltr"><b>${u}</b></p></div>`).join('')}</div>`;
+   if(v.urls&&v.urls.length)h+=`<div class="clay blk c"><p class="mu">QR را اسکن کنید (همه به هات‌اسپات وصل باشند)</p>${qrCards()}</div>`;
    if(n<3)h+='<p class="mu c">حداقل ۳ نفر لازم است (۲ نفر فقط حالت تست).</p>';
    h+=(n>=3?setupPanel(n,"act({a:'start',cfg:CFG})"):'')+(n<=4&&v.sc&&v.sc.length?v.sc.map(s=>`<button onclick="act({a:'start',sc:${s.i}})">🧪 ${s.n}: ${s.c}</button>`).join(''):'')}
   else h+='<p class="mu c">منتظر شروع بازی توسط میزبان...</p>';
@@ -2845,7 +2848,7 @@ function render(){const v=V||{phase:'lobby',me:null,players:[],log:[],say:null,r
  pz.style.display=v.paused?'flex':'none';pz.innerHTML=v.paused?'⏸ بازی متوقف شد'+(me.host?'<button class="big" onclick="act({a:\'resume\'})">ادامه بازی ▶</button>':''):'';
   hcf.innerHTML=IC.gear;hcf.style.display=me&&me.host?'flex':'none';
   nb.innerHTML=IC.book+'<span>note</span>';
-  if(ov.dataset.hp&&ov.style.display=='block'&&!ov.dataset.gs)hostPanel();buzz(v);speak(v.say)}
+  if(ov.dataset.hp&&ov.style.display=='block'&&!ov.dataset.gs&&!ov.dataset.qr)hostPanel();buzz(v);speak(v.say)}
 let lastBuzz='';function buzz(v){if(v.local||!v.me)return;const mine=v.phase=='day'&&v.sp&&v.sp.cur==v.me.id,p=v.prompt,k=mine?'turn'+v.sp.cur+v.night:(p&&p.kind!='wait'&&p.kind!='reveal'?JSON.stringify(p)+v.phase:'');if(k&&k!=lastBuzz){try{navigator.vibrate&&navigator.vibrate([200,100,200])}catch(x){}}lastBuzz=k}
 setInterval(()=>{if(V&&V.rem){const ms=Math.max(0,(V.paused?V.rem:V.rem-(Date.now()-V.t0))),s=Math.round(ms/1000);tm.textContent=Math.floor(s/60)+':'+String(s%60).padStart(2,'0');const rt=document.getElementById('ringTimer'),rn=document.getElementById('ringNum');if(rt){const total=Math.max(1000,Math.round((V.speakSec||30)*1000));rt.style.setProperty('--pct',Math.min(100,ms/total*100).toFixed(1)+'%');rt.classList.toggle('low',ms>0&&ms<6000)}if(rn)rn.textContent=faNum(Math.ceil(ms/1000));const ar=document.getElementById('actRem'),at=document.getElementById('actTimer');if(ar)ar.textContent=faNum(Math.ceil(ms/1000))+' ثانیه';if(at)at.classList.toggle('low',ms>0&&ms<6000)}},500);
 let joining=false;

@@ -294,7 +294,8 @@ class Engine(
         if (local && t != null && t == localToken) return@synchronized viewLocal()
         val me = p(t)
         val end = phase == "end"
-        val host = me?.host == true && phase == "lobby"
+        val host = me?.host == true
+        val hostLobby = host && phase == "lobby"
         val pd = pend
         Json.write(mapOf(
             "phase" to phase, "say" to saying, "rem" to (if (endsAt > 0) maxOf(0L, endsAt - System.currentTimeMillis()) else 0L), "paused" to paused, "speakSec" to speakMs / 1000,
@@ -304,7 +305,7 @@ class Engine(
             "me" to me?.let { mapOf("id" to it.id, "name" to it.name, "role" to it.role, "rn" to Roles.names[it.role], "alive" to it.alive, "host" to it.host, "m" to (if (Roles.isM(it.role)) 1 else 0)) },
             "players" to pl.map { mapOf("id" to it.id, "name" to it.name, "alive" to it.alive, "seen" to it.seen, "rn" to (if (end) Roles.names[it.role] else null)) },
             "prompt" to (if (me != null && pd != null && pd.who.contains(me.id)) pd.vf(me) else null),
-            "sc" to (if (host) scen() else null),
+            "sc" to (if (hostLobby) scen() else null),
             "urls" to (if (host) ips() else null)
         ))
     }
