@@ -369,7 +369,7 @@ class Engine(
         if (who.isEmpty()) { if (manual) askCont("(این نقش در بازی نیست یا مرده است؛ برای پنهان‌ماندن چند لحظه صبر کن و بعد ادامه بده)") else nap(6000 + (Math.random() * 3000).toLong()) }
         else ask(who.map { it.id }, vf, hd, if (manual) 0L else ms)
         say(ks, "$name بخوابد.")
-        nap(1200)
+        nap(5000)
     }
 
     // نوستراداموس: فقط وقتی می‌برد که ساید پیش‌بینی‌شده‌اش برنده شده باشد (و زنده باشد)
