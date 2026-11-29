@@ -98,6 +98,7 @@ class Engine(
     @Volatile private var defense = false
     @Volatile private var paused = false
     @Volatile private var speaker = -1
+    @Volatile private var pickedNext: Int? = null   // گویندهٔ فعلی نفر بعدی را خودش انتخاب میکند
     @Volatile private var turn: CountDownLatch? = null
     @Volatile private var endDay = false
     @Volatile private var speakMs = dayMs
@@ -191,6 +192,7 @@ class Engine(
         blockedIds.clear(); mason.clear(); masonDeath = false
         chalUsed.clear(); chalReq = null; chalAnswer = null; chalLatch = null
         chalPending.clear(); chalDecisions.clear(); chalCarry.clear()
+        pickedNext = null; speaker = -1; turn = null; endDay = false
         chalFreeze = false; chalFrozenRem = 0L
         stopGame = false
         saveActor = null; bgActor = null; lecActor = null; natActor = null; shaActor = null
@@ -282,7 +284,7 @@ class Engine(
         if (pd != null) for (id in pd.who) { val q = if (id == 0) ctl else byId(id); if (q != null) prompts[id.toString()] = pd.vf(q) }
         return Json.write(mapOf(
             "local" to true, "voice" to voice, "manual" to manual, "defense" to defense, "phase" to phase, "say" to saying, "night" to night, "winner" to winner, "log" to log.takeLast(5),
-            "chal" to chalUsed.toList(), "chalReq" to chalReq, "chalWait" to chalPending.size,
+            "chal" to chalUsed.toList(), "chalReq" to chalReq, "chalWait" to chalPending.size, "pick" to pickedNext,
             "rem" to (if (endsAt > 0) maxOf(0L, endsAt - System.currentTimeMillis()) else 0L), "paused" to paused, "speakSec" to speakMs / 1000,
             "sp" to (if (phase == "day" || phase == "introday") mapOf("cur" to speaker, "q" to queue.toList(), "done" to spoken.toList()) else null),
             "players" to pl.map { mapOf("id" to it.id, "name" to it.name, "alive" to it.alive, "seen" to it.seen, "role" to it.role, "rn" to Roles.names[it.role], "m" to (if (Roles.isM(it.role)) 1 else 0)) },
@@ -301,7 +303,7 @@ class Engine(
             "phase" to phase, "say" to saying, "rem" to (if (endsAt > 0) maxOf(0L, endsAt - System.currentTimeMillis()) else 0L), "paused" to paused, "speakSec" to speakMs / 1000,
             "sp" to (if (phase == "day" || phase == "introday") mapOf("cur" to speaker, "q" to queue.toList(), "done" to spoken.toList()) else null), "night" to night, "winner" to winner,
             "log" to log.takeLast(5),
-            "chal" to chalUsed.toList(), "chalReq" to chalReq, "chalWait" to chalPending.size,
+            "chal" to chalUsed.toList(), "chalReq" to chalReq, "chalWait" to chalPending.size, "pick" to pickedNext,
             "me" to me?.let { mapOf("id" to it.id, "name" to it.name, "role" to it.role, "rn" to Roles.names[it.role], "alive" to it.alive, "host" to it.host, "m" to (if (Roles.isM(it.role)) 1 else 0)) },
             "players" to pl.map { mapOf("id" to it.id, "name" to it.name, "alive" to it.alive, "seen" to it.seen, "rn" to (if (end) Roles.names[it.role] else null)) },
             "prompt" to (if (me != null && pd != null && pd.who.contains(me.id)) pd.vf(me) else null),
@@ -396,6 +398,10 @@ class Engine(
         queue.clear()
         queue.addAll(ids)
         queue.addAll(rest)
+        val pn = pickedNext
+        if (pn != null && pn != speaker && queue.remove(pn)) {
+            queue.add(if (queue.isNotEmpty() && queue[0] in ids) 1 else 0, pn)
+        }
         endsAt = System.currentTimeMillis() + left
         chalPending.clear(); chalDecisions.clear()
         chalFreeze = false; chalFrozenRem = 0L
@@ -419,18 +425,40 @@ class Engine(
                 paused = false; push()
             } else if (a == "next" && (phase == "day" || phase == "introday") && (me.host || me.id == speaker)) {
                 turn?.countDown()
+            } else if (a == "pick" && (phase == "day" || phase == "introday") &&
+                (me.id == speaker || (local && me.host))) {
+                // گویندهٔ فعلی تعیین میکند که پس از او چه کسی صحبت کند.
+                val id = (m["t"] as? Number)?.toInt()
+                val q = id?.let { byId(it) }
+                val waitingAnswer = chalReq != null && chalReq!!["d"] == null
+                if (!waitingAnswer && id != null && id > 0 && id != speaker && q != null && q.alive &&
+                    !spoken.contains(id)) {
+                    var pos = 0
+                    if (chalReq != null) {
+                        val ch = (chalReq!!["id"] as? Number)?.toInt()
+                        if (ch != null && queue.firstOrNull() == ch) pos = 1
+                    }
+                    queue.remove(id)
+                    queue.add(pos.coerceAtMost(queue.size), id)
+                    pickedNext = id
+                    push()
+                }
+            } else if (a == "voice" && me.host && phase != "lobby" && phase != "end") {
+                // صدای آپلودشدهٔ میزبان روی تمام دستگاهها پخش میشود.
+                say(73, "پخش صدای میزبان", false)
             } else if (a == "add" && me.host && phase == "day" && endsAt > 0) {
                 endsAt += 15000; push()
             } else if (a == "jump" && me.host && phase == "day") {
                 val id = (m["t"] as? Number)?.toInt()
-                if (id != null && queue.remove(id)) { queue.add(0, id); turn?.countDown() }
+                if (id != null && queue.remove(id)) { queue.add(0, id); pickedNext = null; turn?.countDown() }
             } else if (a == "skip" && me.host && phase == "day") {
-                endDay = true; turn?.countDown()
+                endDay = true; pickedNext = null; turn?.countDown()
             } else if (a == "toggle" && me.host && local) {
                 byId(m["t"])?.let { it.alive = !it.alive }; push()
             } else if (a == "force" && me.host && phase != "lobby") {
                 chalReq = null; chalAnswer = null; chalFreeze = false; chalFrozenRem = 0L; chalLatch?.countDown()
                 chalPending.clear(); chalDecisions.clear(); chalCarry.clear()
+                pickedNext = null
                 pend?.latch?.countDown(); turn?.countDown(); push()
             } else if ((a == "elim" || a == "revive") && me.host && phase != "lobby") {
                 val target = byId(m["t"])
@@ -446,6 +474,7 @@ class Engine(
                 chalReq = null; chalAnswer = null; chalLatch = null; chalUsed.clear()
                 chalPending.clear(); chalDecisions.clear(); chalCarry.clear()
                 awayTokens.clear()
+                pickedNext = null; speaker = -1; turn = null; endDay = false
                 chalFreeze = false; chalFrozenRem = 0L
                 onReset(); push()
             } else if (a == "chalAns" && phase == "day" && chalReq != null && chalAnswer == null &&
@@ -572,17 +601,19 @@ class Engine(
         phase = "introday"; push()
         val all = pl.map { it.id }
         val ids = if (all.isEmpty()) all else all.drop(speakStart % all.size) + all.take(speakStart % all.size)
-        var i = 0
-        while (i < ids.size) {
+        synchronized(lock) { queue.clear(); queue.addAll(ids); spoken.clear(); pickedNext = null; endDay = false }
+        while (true) {
             if (stopGame) return
-            val pid = ids[i]
+            val pid = synchronized(lock) {
+                if (endDay || queue.isEmpty()) null else queue.removeAt(0)
+            } ?: break
             val q = byId(pid) ?: break
-            synchronized(lock) { speaker = pid; turn = CountDownLatch(1); endsAt = System.currentTimeMillis() + 30000L }
+            synchronized(lock) { speaker = pid; turn = CountDownLatch(1); endsAt = System.currentTimeMillis() + 30000L; pickedNext = null }
             push()
             awaitL(turn!!, 30000L)
-            synchronized(lock) { spoken.add(pid); i++ }
+            synchronized(lock) { spoken.add(pid) }
         }
-        synchronized(lock) { speaker = -1; endsAt = 0; phase = "intro" }
+        synchronized(lock) { speaker = -1; endsAt = 0; phase = "intro"; pickedNext = null }
     }
 
     private fun intro() {
@@ -1110,7 +1141,7 @@ class Engine(
         if (sil != null) synchronized(lock) { log.add((byId(sil)?.name ?: "") + " امروز ساکت است.") }
         val ids = alive().map { it.id }.filter { it != sil }
         val st = if (ids.isEmpty()) 0 else (speakStart + dayNo) % ids.size
-        synchronized(lock) { dayNo++; phase = "day"; queue.clear(); queue.addAll(ids.drop(st) + ids.take(st)); spoken.clear(); endDay = false }
+        synchronized(lock) { dayNo++; phase = "day"; queue.clear(); queue.addAll(ids.drop(st) + ids.take(st)); spoken.clear(); endDay = false; pickedNext = null }
         say(3, "روز شد. همه چشم‌ها را باز کنید.", false)
         if (manual) askCont("روز شد؛ همه چشم‌ها را باز کنید. (بعد از ادامه، نوبت صحبت‌ها شروع می‌شود)")
         push()
@@ -1119,7 +1150,7 @@ class Engine(
             val t = CountDownLatch(1)
             val sp = synchronized(lock) {
                 if (endDay || queue.isEmpty()) null
-                else { val x = byId(queue.removeAt(0)); speaker = x?.id ?: -1; turn = t;
+                else { val x = byId(queue.removeAt(0)); speaker = x?.id ?: -1; turn = t; pickedNext = null;
                     val carry = x?.id?.let { chalCarry.remove(it) }
                     endsAt = System.currentTimeMillis() + (carry ?: speakMs); x }
             }
@@ -1309,16 +1340,16 @@ class Engine(
                 val defs = c.filter { it.value >= need }.keys.toList()
                 synchronized(lock) { log.add(if (defs.isEmpty()) "کسی به دفاعیه نرفت." else "به دفاعیه رفتند: " + defs.joinToString("، ") { byId(it)?.name ?: "" }) }
                 if (defs.isEmpty()) c.clear() else {
-                    synchronized(lock) { defense = true; phase = "day"; queue.clear(); queue.addAll(defs); spoken.clear() }
+                    synchronized(lock) { defense = true; phase = "day"; queue.clear(); queue.addAll(defs); spoken.clear(); pickedNext = null; endDay = false }
                     push()
                     while (true) {
                         val id = synchronized(lock) { if (queue.isEmpty()) null else queue.removeAt(0) } ?: break
                         val t2 = CountDownLatch(1)
-                        synchronized(lock) { speaker = id; turn = t2; endsAt = System.currentTimeMillis() + speakMs }
+                        synchronized(lock) { speaker = id; turn = t2; endsAt = System.currentTimeMillis() + speakMs; pickedNext = null }
                         push(); awaitL(t2, speakMs)
                         synchronized(lock) { spoken.add(id) }
                     }
-                    synchronized(lock) { speaker = -1; endsAt = 0; defense = false; phase = "vote" }
+                    synchronized(lock) { speaker = -1; endsAt = 0; defense = false; phase = "vote"; pickedNext = null }
                     tallyAsk(defs, "مرحله دوم: فقط بین دفاعیه‌کنندگان (خودشان رأی نمی‌دهند)")
                 }
             }

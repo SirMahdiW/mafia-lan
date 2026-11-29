@@ -249,10 +249,11 @@ input[type="checkbox"]{width:auto;min-height:0}
 /* fixed chrome */
 #tm{display:none}
 #gv,#pb{display:none !important}
-#hcf{position:fixed;top:calc(9px + env(safe-area-inset-top,0px));right:14px;width:50px;height:50px;min-height:50px;border-radius:16px;padding:0;margin:0;z-index:7;display:none;align-items:center;justify-content:center;background:linear-gradient(135deg,#A000FF,#30005C);border:1px solid rgba(213,44,255,.7);box-shadow:0 0 22px rgba(160,0,255,.45),inset 0 1px 0 rgba(255,255,255,.25)}
-#hcf .ico{width:23px;height:23px;color:#fff}
-#nb{position:fixed;top:calc(9px + env(safe-area-inset-top,0px));left:14px;width:50px;height:50px;min-height:50px;border-radius:16px;padding:0;margin:0;z-index:7;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:0;background:linear-gradient(135deg,#30005C,#A000FF);border:1px solid rgba(213,44,255,.7);box-shadow:0 0 22px rgba(160,0,255,.45),inset 0 1px 0 rgba(255,255,255,.25);color:#fff;font-size:8px;font-weight:800;line-height:1}
-#nb .ico{width:19px;height:19px;color:#fff}
+.corner-btn{position:fixed;top:calc(10px + env(safe-area-inset-top,0px));height:44px;min-height:44px;padding:0 14px;margin:0;z-index:7;display:flex;align-items:center;justify-content:center;gap:7px;border-radius:999px;font-size:12px;font-weight:800;letter-spacing:.2px;color:#fff;-webkit-backdrop-filter:blur(10px);backdrop-filter:blur(10px);transition:transform .16s var(--ease),box-shadow .2s var(--ease)}
+.corner-btn:active{transform:scale(.94)}
+.corner-btn .ico{width:18px;height:18px;color:inherit;flex:none}
+#nb{left:14px;background:linear-gradient(135deg,rgba(217,154,54,.96),rgba(122,75,12,.94));border:1px solid rgba(255,196,92,.65);box-shadow:0 6px 22px rgba(217,154,54,.28),inset 0 1px 0 rgba(255,255,255,.3)}
+#hcf{right:14px;display:none;background:linear-gradient(135deg,rgba(160,0,255,.96),rgba(48,0,92,.96));border:1px solid rgba(213,44,255,.65);box-shadow:0 6px 22px rgba(160,0,255,.3),inset 0 1px 0 rgba(255,255,255,.25)}
 .note-row{padding:11px 12px;border-radius:14px;background:rgba(16,8,25,.9);border:1px solid var(--line);margin:9px 0;text-align:right}
 .note-row b{color:var(--gold2);font-size:12px}
 .note-row small{color:var(--text2);font-size:10px;margin-right:8px}
@@ -277,6 +278,15 @@ input[type="checkbox"]{width:auto;min-height:0}
 #pz button{width:70%}
 #gv{position:fixed;bottom:calc(14px + env(safe-area-inset-bottom,0px));left:14px;width:46px;height:46px;min-height:46px;border-radius:14px;padding:0;margin:0;z-index:5;display:none;background:rgba(16,8,25,.94);border:1px solid var(--line);box-shadow:var(--glow-purple)}
 #gv .ico{width:21px;height:21px;color:var(--violet)}
+#pk{position:fixed;inset:0;display:none;place-items:center;padding:18px;z-index:10;background:rgba(8,5,13,.86);-webkit-backdrop-filter:blur(16px);backdrop-filter:blur(16px)}
+#pk.on{display:grid}
+#pk .pick-card{width:min(420px,100%);max-height:82dvh;overflow:auto;padding:20px 18px;border-radius:var(--r-xl);text-align:center;background:linear-gradient(180deg,rgba(30,14,48,.99),rgba(9,5,15,.99));border:1px solid rgba(213,44,255,.55);box-shadow:0 0 40px rgba(160,0,255,.4),inset 0 1px 0 rgba(255,255,255,.12);animation:mafPop .3s var(--ease) both}
+#pk .pick-card h2{margin:0 0 6px;color:var(--gold2);font-size:17px}
+#pk .pick-card p{margin:0 0 12px}
+#pk .pick-grid{display:grid;grid-template-columns:1fr 1fr;gap:9px;margin:10px 0}
+#pk .pick-grid button{min-height:54px;margin:0;font-size:13px;display:flex;align-items:center;justify-content:center;gap:7px}
+#pk .pick-grid button.sel{border-color:var(--gold);box-shadow:0 0 18px rgba(255,196,92,.35)}
+#pk .pick-foot{display:grid;gap:8px;margin-top:8px}
 #ov{position:fixed;inset:0;background:rgba(8,5,13,.92);-webkit-backdrop-filter:blur(18px);backdrop-filter:blur(18px);overflow:auto;padding:22px 14px calc(40px + env(safe-area-inset-bottom,0px));display:none;z-index:9}
 #ov>div{max-width:480px;margin:0 auto;animation:mafFade .28s var(--ease) both}
 #ov h1{position:sticky;top:0;z-index:2;background:linear-gradient(180deg,#08050D 70%,rgba(8,5,13,0));padding:8px 0 14px;margin:0 0 6px}
@@ -298,7 +308,7 @@ body.nt .tg{background:#0A0610;border-color:rgba(160,0,255,.18)}
 body.nt .tg:after{background:linear-gradient(145deg,#4A4258,#2A2434)}
 body.nt .tg.on{background:rgba(160,0,255,.3);border-color:rgba(213,44,255,.5)}
 body.nt .tg.on:after{background:linear-gradient(145deg,#E977FF,#A000FF)}
-</style></head><body><div id="app"></div><div id="tm"></div><div id="sb"></div><div id="ov"></div><button id="hcf" onclick="hostPanel()" aria-label="کنترل میزبان"></button><button id="nb" onclick="notesPanel()" aria-label="یادداشت"></button><div id="pz"></div><button id="pb" onclick="act({a:'pause'})" aria-label="توقف بازی"></button>
+</style></head><body><div id="app"></div><div id="tm"></div><div id="sb"></div><div id="ov"></div><div id="pk"></div><button id="hcf" class="corner-btn" onclick="hostPanel()" aria-label="کنترل میزبان"></button><button id="nb" class="corner-btn" onclick="notesPanel()" aria-label="یادداشت"></button><div id="pz"></div><button id="pb" onclick="act({a:'pause'})" aria-label="توقف بازی"></button>
 <script>
 //---------------------------------------------------------------------
 //
@@ -2627,7 +2637,8 @@ const IC={
 const ic=(k,c)=>'<i class="ico '+(c||'')+'">'+IC[k]+'</i>';
 function topBar(v,title,sub,dur){
   const s=faNum(Math.max(1,Math.round(dur||v.speakSec||30))),n=faNum(v.players.length);
-  return '<div class="topbar"><div class="top-title">'+ic('sun')+'<div><b>'+title+'</b><small>'+sub+'</small></div></div><div class="top-meta"><span>'+ic('clock')+'<em>'+s+' ثانیه</em></span><span>'+ic('users')+'<b>'+n+'</b></span><button class="icon-btn" onclick="host()" aria-label="تنظیمات و قوانین">'+ic('gear')+'</button></div></div>';
+  const gear=(V&&V.me&&V.me.host)?'':'<button class="icon-btn" onclick="rules()" aria-label="شرح بازی">'+ic('book')+'</button>';
+  return '<div class="topbar"><div class="top-title">'+ic('sun')+'<div><b>'+title+'</b><small>'+sub+'</small></div></div><div class="top-meta"><span>'+ic('clock')+'<em>'+s+' ثانیه</em></span><span>'+ic('users')+'<b>'+n+'</b></span>'+gear+'</div></div>';
 }
 function tableHTML(v,s,opt){
   opt=opt||{};const cur=(s&&s.cur)||-1,used=v.chal||[],n=Math.max(1,v.players.length),host=!!(V&&V.me&&V.me.host);
@@ -2716,6 +2727,41 @@ function qrCards(){const us=((V&&V.urls)||[]).slice().sort((a,b)=>(b.includes('1
 function showQR(){ov.dataset.hp=1;ov.dataset.qr=1;delete ov.dataset.gs;ov.innerHTML='<div class="host-panel"><h1>ورود بازیکنان</h1><p class="mu c">همه به هاتاسپات میزبان وصل شوند، سپس QR را اسکن کنند. بازگشت به بازی نیازی به اسکن دوباره ندارد.</p>'+qrCards()+'<button class="big" onclick="delete ov.dataset.qr;hostPanel()">بازگشت به کنترل میزبان</button><button class="big" onclick="ov.style.display=\'none\';delete ov.dataset.hp;delete ov.dataset.qr">بستن</button></div>';ov.style.display='block'}
 const grid=o=>'<div class="g">'+o.map(id=>`<button class="nm" onclick="act({t:${id}})">${av(nm(id))}${e(nm(id))}</button>`).join('')+'</div>';function pickOpts(p){const o=p.opts||[];if(o.length&&typeof o[0]==='string')return '<div class="g">'+o.map(x=>'<button class="nm" onclick="act({t:\''+x+'\'})">'+e(x)+'</button>').join('')+'</div>';return grid(o)}
 
+let pickKey='';
+function openPick(){pickKey='';maybePick(V)}
+function pickNext(id){
+  const sp=(V&&V.sp)||{},msg={a:'pick',t:id};
+  if(V&&V.local&&sp.cur>0)msg.as=sp.cur;
+  pickKey=''+V.phase+V.night+sp.cur+id;
+  document.getElementById('pk').classList.remove('on');
+  postAct(msg);
+}
+function skipPick(){
+  const sp=(V&&V.sp)||{},v=V||{};
+  pickKey=''+v.phase+v.night+sp.cur+(v.pick||0);
+  document.getElementById('pk').classList.remove('on');
+  act({a:'next'});
+}
+function maybePick(v){
+  const pk=document.getElementById('pk'),sp=v.sp||{},cur=sp.cur||-1;
+  if(!pk||!v.me)return;
+  const key=''+v.phase+v.night+cur+(v.pick||0);
+  const day=v.phase==='day'||v.phase==='introday';
+  const mine=v.me.id===cur||(v.local&&v.me.host);
+  if(!day||cur<=0||!mine||key===pickKey||(v.chalReq&&!v.chalReq.d)){pk.classList.remove('on');return}
+  pickKey=key;
+  const done=sp.done||[],opts=v.players.filter(x=>x.alive&&x.id!==cur&&!done.includes(x.id));
+  pk.innerHTML='<div class="pick-card"><h2>چه کسی بعد از شما صحبت کند؟</h2><p class="mu c">گوینده: '+e(nm(cur))+'</p>'+
+    '<div class="pick-grid">'+(opts.length?opts.map(x=>'<button class="'+(v.pick===x.id?'sel':'')+'" onclick="pickNext('+x.id+')">'+av(nm(x.id))+e(nm(x.id))+'</button>').join(''):'<p class="mu c">کسی باقی نمانده است.</p>')+'</div>'+
+    '<div class="pick-foot"><button class="big" onclick="skipPick()">پیشفرض: نفر بعدی در صف</button><button onclick="document.getElementById(\'pk\').classList.remove(\'on\')">فعلاً نه</button></div></div>';
+  pk.classList.add('on');
+}
+function playArman(){
+  unlock();
+  if(V&&V.local)V.voice=true;
+  postAct({a:'voice'});
+  ov.style.display='none';delete ov.dataset.hp;
+}
 function host(){
   if(V&&V.me&&V.me.host)hostPanel();else rules();
 }
@@ -2744,6 +2790,7 @@ function hostPanel(){
     }
   }
   acts.push('<button class="big" onclick="showQR()">'+ic('phone')+'نمایش مجدد QR</button>');
+  acts.push('<button class="big" onclick="playArman()">'+ic('mega')+'Arman</button>');
   acts.push(b(ic('book')+'قوانین بازی',"rules()"));
   acts.push(b(ls('mf_mute')=='1'?'🔊 صدا روشن':'🔇 بدون صدا',"ls('mf_mute',ls('mf_mute')=='1'?'0':'1')"));
   let seats='<h2>مدیریت بازیکنان</h2><div class="hp-grid">'+v.players.map(x=>b(e(x.name)+' ('+(x.alive?'حذف':'برگردان')+')',"act({a:'"+(x.alive?'elim':'revive')+"',t:"+x.id+"})")).join('')+'</div>';
@@ -2836,7 +2883,7 @@ function render(){const v=V||{phase:'lobby',me:null,players:[],log:[],say:null,r
       '<div class="logline">هر نفر ' + faNum(Math.round(v.speakSec||30)) + ' ثانیه نام خودش را می گوید و سپس نفر بعدی صحبت می کند.</div>'+
       tableHTML(v,sp,{hostJump:false})+
       '<div class="status-row"><div class="status-card">'+ic('users')+'<div><b>نفر '+(sp.cur>0?e(nm(sp.cur)):'—')+'</b><small>در حال معرفی</small></div></div><div class="status-card"><span class="dot"></span><div><b>میکروفون فعال است</b><small>اتصال محلی پایدار</small></div></div></div>'+
-      (sp.cur>0&&(me.id==sp.cur||me.host)?'<div class="control-dock"><button onclick="act({a:\'next\'})">تمام شد، نفر بعدی</button></div>':'');
+      (sp.cur>0&&(me.id==sp.cur||me.host)?'<div class="control-dock"><button onclick="openPick()">انتخاب گویندهٔ بعدی</button><button onclick="act({a:\'next\'})">تمام شد، نفر بعدی</button></div>'+(v.pick?'<p class="mu c">نفر بعدی: '+e(nm(v.pick))+'</p>':''):'');
 
   }
 
@@ -2853,8 +2900,10 @@ function render(){const v=V||{phase:'lobby',me:null,players:[],log:[],say:null,r
       (crDone?'<div class="req-card">'+ic('check')+'<div><b>چالش بعد از گوینده پذیرفته شد</b><span>'+e(cr.by)+'</span></div></div>':'')+
       '<div class="control-dock">'+
       (canChal?'<button class="chal" onclick="act({a:\'chal\'})">'+ic('bolt')+'چالش بده</button>':'')+
+      (mine&&sp.cur>0?'<button onclick="openPick()">انتخاب گویندهٔ بعدی</button>':'')+
       (mine&&sp.cur>0?'<button onclick="act({a:\'next\'})">تمام شد، نفر بعدی</button>':'')+
-      '</div>';
+      '</div>'+
+      (v.pick?'<p class="mu c">نفر بعدی: '+e(nm(v.pick))+'</p>':'');
   }
  else h=me.alive?waitFx('منتظر بقیه...','','⏳'):`<div class="z mu">شما از بازی خارج شده‌اید.</div>`;
  if(night&&v.rem>0&&p&&!['wait','reveal','cont'].includes(p.kind))h='<div class="act-timer" id="actTimer">'+ic('clock')+'<span>زمان عمل نقش</span><b id="actRem">'+faNum(Math.ceil(v.rem/1000))+' ثانیه</b></div>'+h;
@@ -2862,9 +2911,9 @@ function render(){const v=V||{phase:'lobby',me:null,players:[],log:[],say:null,r
  const hb=document.getElementById('hb');if(hb){const r=RM[cur.role]||RM.cit,on=()=>{ri.innerHTML=roleArt(cur.role);rn.textContent=cur.rn||r[1];rd.textContent=r[2]},off=()=>{ri.textContent='❓';rn.textContent='• • •';rd.textContent=''};
   ['touchstart','mousedown'].forEach(x=>hb.addEventListener(x,ev=>{ev.preventDefault();on()}));['touchend','touchcancel','mouseup','mouseleave'].forEach(x=>hb.addEventListener(x,off))}
  pz.style.display=v.paused?'flex':'none';pz.innerHTML=v.paused?'⏸ بازی متوقف شد'+(me.host?'<button class="big" onclick="act({a:\'resume\'})">ادامه بازی ▶</button>':''):'';
-  hcf.innerHTML=IC.gear;hcf.style.display=me&&me.host?'flex':'none';
+  hcf.innerHTML=IC.gear+'<span>میزبان</span>';hcf.style.display=me&&me.host?'flex':'none';
   nb.innerHTML=IC.book+'<span>note</span>';
-  if(ov.dataset.hp&&ov.style.display=='block'&&!ov.dataset.gs&&!ov.dataset.qr)hostPanel();buzz(v);speak(v.say)}
+  if(ov.dataset.hp&&ov.style.display=='block'&&!ov.dataset.gs&&!ov.dataset.qr&&!ov.dataset.voice)hostPanel();maybePick(v);buzz(v);speak(v.say)}
 let lastBuzz='';function buzz(v){if(v.local||!v.me)return;const mine=v.phase=='day'&&v.sp&&v.sp.cur==v.me.id,p=v.prompt,k=mine?'turn'+v.sp.cur+v.night:(p&&p.kind!='wait'&&p.kind!='reveal'?JSON.stringify(p)+v.phase:'');if(k&&k!=lastBuzz){try{navigator.vibrate&&navigator.vibrate([200,100,200])}catch(x){}}lastBuzz=k}
 setInterval(()=>{if(V&&V.rem){const ms=Math.max(0,(V.paused?V.rem:V.rem-(Date.now()-V.t0))),s=Math.round(ms/1000);tm.textContent=Math.floor(s/60)+':'+String(s%60).padStart(2,'0');const rt=document.getElementById('ringTimer'),rn=document.getElementById('ringNum');if(rt){const total=Math.max(1000,Math.round((V.speakSec||30)*1000));rt.style.setProperty('--pct',Math.min(100,ms/total*100).toFixed(1)+'%');rt.classList.toggle('low',ms>0&&ms<6000)}if(rn)rn.textContent=faNum(Math.ceil(ms/1000));const ar=document.getElementById('actRem'),at=document.getElementById('actTimer');if(ar)ar.textContent=faNum(Math.ceil(ms/1000))+' ثانیه';if(at)at.classList.toggle('low',ms>0&&ms<6000)}},500);
 let joining=false;
