@@ -2841,7 +2841,7 @@ async function join(){unlock();const el=document.getElementById('nm'),btn=docume
  tok=r.token;ls('mf_tok',tok);connect();
   const inLobby=await waitLobby(8000);
   if(!inLobby)showErr('ورود ثبت شد ولی سالن بازی دریافت نشد؛ دوباره تلاش کنید')}
-render();
+nb.innerHTML=IC.book+'<span>not</span>';render();
 if(tok){const st=tok;post('/join',{token:st,host:HQ}).then(r=>{if(r&&r.token){connect()}else{if(tok===st){tok=null;ls('mf_tok','');}connect()}})}else connect();
 loadRef();loadGuides();
 </script></body></html>
