@@ -31,6 +31,7 @@ class Server(private val port: Int, private val engine: Engine, private val asse
         engine.onChange = {
             try { pusher.execute { pushAll() } } catch (e: Throwable) { e.printStackTrace() }
         }
+        engine.isActive = { t -> clients.any { it.tok == t } }
         engine.onReset = { clients.forEach { try { it.sock.close() } catch (e: Exception) {} }; clients.clear() }
         val s = ServerSocket(port)
         ss = s
@@ -113,12 +114,13 @@ class Server(private val port: Int, private val engine: Engine, private val asse
                 out.flush()
                 val c = Client(sock, out, tok?.ifEmpty { null })
                 clients.add(c)
+                engine.setConnected(c.tok, true)
                 sse(c, engine.view(c.tok))
                 while (!sock.isClosed) {
-                    Thread.sleep(15000)
+                    Thread.sleep(3000)
                     try { synchronized(c) { out.write(": hb\n\n".toByteArray()); out.flush() } } catch (e: Exception) { break }
                 }
-                clients.remove(c); sock.close(); return
+                clients.remove(c); engine.setConnected(c.tok, false); sock.close(); return
             }
             if (method == "POST") {
                 val b = Json.parseMap(body)

@@ -2854,7 +2854,8 @@ async function join(){unlock();const el=document.getElementById('nm'),btn=docume
  const name=((el&&el.value)||'').trim().slice(0,16);
  if(!name){showErr('نام خود را بنویسید');return}
  if(joining)return;joining=true;if(btn)btn.disabled=true;ls('mf_name',name);
- const r=await post('/join',{name,token:tok,host:HQ});
+ let r=await post('/join',{name,token:tok,host:HQ});
+ for(let k=0;k<4&&r&&r.err&&String(r.err).indexOf('حضور دارد')>=0;k++){await new Promise(z=>setTimeout(z,900));r=await post('/join',{name,token:tok,host:HQ})}
  joining=false;if(btn)btn.disabled=false;
  if(!r||r.err){showErr((r&&r.err)||'ورود به بازی انجام نشد');return}
  if(!r.token){showErr('پاسخ نامعتبر از سرور');return}
@@ -2862,6 +2863,6 @@ async function join(){unlock();const el=document.getElementById('nm'),btn=docume
   const inLobby=await waitLobby(8000);
   if(!inLobby)showErr('ورود ثبت شد ولی سالن بازی دریافت نشد؛ دوباره تلاش کنید')}
 nb.innerHTML=IC.book+'<span>note</span>';render();
-if(tok){const st=tok;post('/join',{token:st,host:HQ}).then(r=>{if(r&&r.token){connect()}else{if(tok===st){tok=null;ls('mf_tok','');}connect()}})}else connect();
+if(tok){const st=tok;post('/join',{token:st,name:ls('mf_name')||'',host:HQ}).then(r=>{if(r&&r.token){tok=r.token;ls('mf_tok',tok);connect()}else{if(tok===st){tok=null;ls('mf_tok','');}connect()}})}else connect();
 loadRef();loadGuides();
 </script></body></html>

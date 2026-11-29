@@ -113,6 +113,8 @@ class Engine(
     @Volatile private var stopGame = false
     private var dayNo = 0
     private var speakStart = 0   // تصادفی در هر بازی: اولین گوینده همیشه یک نفر نباشد
+    @Volatile private val awayTokens = HashSet<String>()  // اتصال بسته شده؛ قابل بازگشت با همان نام
+    @Volatile var isActive: (String) -> Boolean = { false } // توسط سرور تنظیم می‌شود
     @Volatile private var local = false
     @Volatile private var localToken: String? = null
     private val ctl = P(0, "", "گرداننده").also { it.host = true }
@@ -308,20 +310,38 @@ class Engine(
     }
 
     fun join(b: M, loop: Boolean): M = synchronized(lock) {
-        var me = p(b["token"] as? String)
+        val supplied = b["token"] as? String
+        var me = p(supplied)
+        var recovered = false
         if (me == null) {
             val name = ((b["name"] as? String) ?: "").trim().take(16)
-            if (phase != "lobby" || name.isEmpty() || pl.size >= 20 || pl.any { it.name == name })
-                return@synchronized mapOf("err" to (if (phase != "lobby") "بازی شروع شده است" else "نام نامعتبر یا تکراری است"))
-            me = P(pl.size + 1, java.util.UUID.randomUUID().toString(), name)
-            pl.add(me)
+            if (name.isEmpty()) return@synchronized mapOf("err" to "نام نامعتبر است")
+            val same = pl.firstOrNull { it.name == name }
+            if (same != null) {
+                // بازگشت وسط بازی: همان صندلی، همان نقش، همان توکن
+                if (!awayTokens.contains(same.token) && isActive(same.token))
+                    return@synchronized mapOf("err" to "این نام هم\u200cاکنون در بازی حضور دارد")
+                me = same; recovered = true
+            } else {
+                if (phase != "lobby" || pl.size >= 20)
+                    return@synchronized mapOf("err" to (if (phase != "lobby") "بازی شروع شده است" else "ظرفیت بازی پر است"))
+                me = P(pl.size + 1, java.util.UUID.randomUUID().toString(), name)
+                pl.add(me)
+            }
         }
         if (loop || pl.none { it.host }) {
             if (loop) pl.forEach { it.host = false }
             me.host = true
         }
+        awayTokens.remove(me.token)
         push()
-        mapOf("token" to me.token)
+        mapOf("token" to me.token, "recovered" to recovered)
+    }
+
+    /** وضعیت اتصال SSE را برای بازگشت ایمن بازیکن ثبت میکند. */
+    fun setConnected(t: String?, on: Boolean) {
+        if (t.isNullOrEmpty()) return
+        synchronized(lock) { if (on) awayTokens.remove(t) else awayTokens.add(t) }
     }
 
     private fun armChallengeWatchdog(req: M, latch: CountDownLatch) {
@@ -435,6 +455,7 @@ class Engine(
                 paused = false; manual = false; voice = false; defense = false; local = false; localToken = null; silenced = null; pl.clear(); log.clear(); saying = null; winner = null; night = 1; pend = null; phase = "lobby"
                 chalReq = null; chalAnswer = null; chalLatch = null; chalUsed.clear()
                 chalPending.clear(); chalDecisions.clear(); chalCarry.clear()
+                awayTokens.clear()
                 chalFreeze = false; chalFrozenRem = 0L
                 onReset(); push()
             } else if (a == "chalAns" && phase == "day" && chalReq != null && chalAnswer == null &&
