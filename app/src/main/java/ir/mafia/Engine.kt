@@ -105,10 +105,9 @@ class Engine(
     @Volatile var chalReq: M? = null
     @Volatile var chalAnswer: String? = null
     @Volatile var chalLatch: CountDownLatch? = null
-    @Volatile private var chalCarryId: Int? = null
-    @Volatile private var chalCarryMs: Long = 0L
-    @Volatile private var chalReturnId: Int? = null
-    @Volatile private var chalReturnMs: Long = 0L
+    private val chalPending = ArrayList<M>()
+    private val chalDecisions = ArrayList<M>()
+    private val chalCarry = HashMap<Int, Long>()
     @Volatile private var chalFreeze = false
     @Volatile private var chalFrozenRem = 0L
     @Volatile private var stopGame = false
@@ -188,7 +187,7 @@ class Engine(
         val roles = rs ?: return false
         blockedIds.clear(); mason.clear(); masonDeath = false
         chalUsed.clear(); chalReq = null; chalAnswer = null; chalLatch = null
-        chalCarryId = null; chalCarryMs = 0L; chalReturnId = null; chalReturnMs = 0L
+        chalPending.clear(); chalDecisions.clear(); chalCarry.clear()
         chalFreeze = false; chalFrozenRem = 0L
         stopGame = false
         saveActor = null; bgActor = null; lecActor = null; natActor = null; shaActor = null
@@ -277,7 +276,7 @@ class Engine(
         if (pd != null) for (id in pd.who) { val q = if (id == 0) ctl else byId(id); if (q != null) prompts[id.toString()] = pd.vf(q) }
         return Json.write(mapOf(
             "local" to true, "voice" to voice, "manual" to manual, "defense" to defense, "phase" to phase, "say" to saying, "night" to night, "winner" to winner, "log" to log.takeLast(5),
-            "chal" to chalUsed.toList(), "chalReq" to chalReq,
+            "chal" to chalUsed.toList(), "chalReq" to chalReq, "chalWait" to chalPending.size,
             "rem" to (if (endsAt > 0) maxOf(0L, endsAt - System.currentTimeMillis()) else 0L), "paused" to paused, "speakSec" to speakMs / 1000,
             "sp" to (if (phase == "day" || phase == "introday") mapOf("cur" to speaker, "q" to queue.toList(), "done" to spoken.toList()) else null),
             "players" to pl.map { mapOf("id" to it.id, "name" to it.name, "alive" to it.alive, "seen" to it.seen, "role" to it.role, "rn" to Roles.names[it.role], "m" to (if (Roles.isM(it.role)) 1 else 0)) },
@@ -295,7 +294,7 @@ class Engine(
             "phase" to phase, "say" to saying, "rem" to (if (endsAt > 0) maxOf(0L, endsAt - System.currentTimeMillis()) else 0L), "paused" to paused, "speakSec" to speakMs / 1000,
             "sp" to (if (phase == "day" || phase == "introday") mapOf("cur" to speaker, "q" to queue.toList(), "done" to spoken.toList()) else null), "night" to night, "winner" to winner,
             "log" to log.takeLast(5),
-            "chal" to chalUsed.toList(), "chalReq" to chalReq,
+            "chal" to chalUsed.toList(), "chalReq" to chalReq, "chalWait" to chalPending.size,
             "me" to me?.let { mapOf("id" to it.id, "name" to it.name, "role" to it.role, "rn" to Roles.names[it.role], "alive" to it.alive, "host" to it.host, "m" to (if (Roles.isM(it.role)) 1 else 0)) },
             "players" to pl.map { mapOf("id" to it.id, "name" to it.name, "alive" to it.alive, "seen" to it.seen, "rn" to (if (end) Roles.names[it.role] else null)) },
             "prompt" to (if (me != null && pd != null && pd.who.contains(me.id)) pd.vf(me) else null),
@@ -321,8 +320,79 @@ class Engine(
         mapOf("token" to me.token)
     }
 
+    private fun armChallengeWatchdog(req: M, latch: CountDownLatch) {
+        Thread {
+            try { latch.await(30000, TimeUnit.MILLISECONDS) } catch (_: InterruptedException) { return@Thread }
+            synchronized(lock) {
+                if (chalReq === req && chalReq?.get("d") == null) {
+                    chalReq = null; chalAnswer = null; chalLatch = null
+                    chalPending.clear(); chalDecisions.clear()
+                    chalFreeze = false; chalFrozenRem = 0L
+                    push()
+                }
+            }
+        }.start()
+    }
+
+    private fun activateChallenge(req: M) {
+        val left = (req["left"] as? Number)?.toLong() ?: 1000L
+        val latch = CountDownLatch(1)
+        chalAnswer = null
+        chalLatch = latch
+        chalFreeze = true; chalFrozenRem = left
+        endsAt = System.currentTimeMillis() + left
+        chalReq = req
+        push()
+        armChallengeWatchdog(req, latch)
+    }
+
+    private fun clearChallengeResult() {
+        Thread {
+            try { Thread.sleep(9000) } catch (_: InterruptedException) { return@Thread }
+            synchronized(lock) {
+                if (chalReq?.get("d") != null) {
+                    chalReq = null; chalAnswer = null; chalLatch = null
+                    chalFreeze = false; chalFrozenRem = 0L
+                    push()
+                }
+            }
+        }.start()
+    }
+
+    private fun finalizeChallenges() {
+        val dec = chalDecisions.toList()
+        if (dec.isEmpty()) return
+        val sp = speaker
+        val ids = dec.map { (it["id"] as? Number)?.toInt() ?: -1 }.filter { it > 0 }
+        queue.removeAll(ids)
+        val before = dec.filter { (it["d"] as? String) == "before" }.map { (it["id"] as? Number)?.toInt() ?: -1 }
+        val after = dec.filter { (it["d"] as? String) == "after" }.map { (it["id"] as? Number)?.toInt() ?: -1 }
+        val rest = queue.toList()
+        val left = (dec.first()["left"] as? Number)?.toLong() ?: 1000L
+        chalCarry.clear()
+        queue.clear()
+        if (before.isNotEmpty()) {
+            queue.addAll(before)
+            if (sp > 0) { queue.add(sp); chalCarry[sp] = left }
+            before.forEach { chalCarry[it] = left }
+            queue.addAll(after)
+            queue.addAll(rest)
+        } else {
+            queue.addAll(after)
+            queue.addAll(rest)
+            endsAt = System.currentTimeMillis() + left
+        }
+        chalPending.clear(); chalDecisions.clear()
+        chalFreeze = false; chalFrozenRem = 0L
+        chalReq = mapOf("id" to (ids.firstOrNull() ?: -1), "by" to (dec.first()["by"] ?: ""),
+            "to" to (dec.first()["to"] ?: emptyList<Int>()), "at" to (dec.first()["at"] ?: 0L),
+            "d" to (if (before.isNotEmpty()) "before" else "after"), "left" to left, "n" to dec.size)
+        clearChallengeResult()
+        if (before.isNotEmpty()) turn?.countDown()
+        push()
+    }
+
     fun act(t: String?, m: M) {
-        var chalWait: CountDownLatch? = null
         synchronized(lock) {
             val me: P = (if (local && t != null && t == localToken) (byId(m["as"]) ?: ctl) else p(t)) ?: return
             val a = m["a"] as? String
@@ -346,6 +416,7 @@ class Engine(
                 byId(m["t"])?.let { it.alive = !it.alive }; push()
             } else if (a == "force" && me.host && phase != "lobby") {
                 chalReq = null; chalAnswer = null; chalFreeze = false; chalFrozenRem = 0L; chalLatch?.countDown()
+                chalPending.clear(); chalDecisions.clear(); chalCarry.clear()
                 pend?.latch?.countDown(); turn?.countDown(); push()
             } else if ((a == "elim" || a == "revive") && me.host && phase != "lobby") {
                 val target = byId(m["t"])
@@ -359,50 +430,37 @@ class Engine(
                 chalLatch?.countDown(); pend?.latch?.countDown(); turn?.countDown()
                 paused = false; manual = false; voice = false; defense = false; local = false; localToken = null; silenced = null; pl.clear(); log.clear(); saying = null; winner = null; night = 1; pend = null; phase = "lobby"
                 chalReq = null; chalAnswer = null; chalLatch = null; chalUsed.clear()
-                chalCarryId = null; chalCarryMs = 0L; chalReturnId = null; chalReturnMs = 0L
+                chalPending.clear(); chalDecisions.clear(); chalCarry.clear()
                 chalFreeze = false; chalFrozenRem = 0L
                 onReset(); push()
             } else if (a == "chalAns" && phase == "day" && chalReq != null && chalAnswer == null &&
-                (chalReq!!["to"] as? List<*>)?.contains(me.id) == true) {
+                chalReq!!["d"] == null && (chalReq!!["to"] as? List<*>)?.contains(me.id) == true) {
                 val req = chalReq!!
                 val rid = (req["id"] as? Number)?.toInt() ?: -1
                 val d = (m["d"] as? String) ?: ""
                 if ((d == "before" || d == "after") && rid > 0 && rid != speaker) {
                     val left = (req["left"] as? Number)?.toLong()
                         ?: maxOf(1000L, endsAt - System.currentTimeMillis())
-                    val now = System.currentTimeMillis()
                     chalAnswer = d
-                    chalFreeze = false; chalFrozenRem = 0L
-                    chalReq = mapOf("id" to rid, "by" to (req["by"] ?: ""), "to" to (req["to"] ?: emptyList<Int>()),
-                        "at" to (req["at"] ?: 0L), "d" to d, "left" to left)
-                    endsAt = now + left
-                    queue.remove(rid)
-                    queue.add(0, rid)
-                    if (d == "before") {
-                        chalCarryId = rid; chalCarryMs = left
-                        chalReturnId = speaker; chalReturnMs = left
-                        turn?.countDown()
-                    }
+                    chalDecisions.add(mapOf("id" to rid, "by" to (req["by"] ?: ""),
+                        "to" to (req["to"] ?: emptyList<Int>()), "at" to (req["at"] ?: 0L),
+                        "d" to d, "left" to left))
                     chalLatch?.countDown()
+                    chalPending.clear()
+                    finalizeChallenges()
                     push()
                 }
             } else if (a == "chal" && phase == "day" && me.alive && me.id != speaker &&
-                !chalUsed.contains(me.id) && chalReq == null) {
+                !chalUsed.contains(me.id) && (chalReq == null || chalReq!!["d"] != null)) {
                 chalUsed.add(me.id)
-                val rid = me.id
                 val spId = speaker
                 val hostId = pl.firstOrNull { it.host && it.alive }?.id ?: -1
                 val targets = if (hostId > 0 && hostId != spId) listOf(spId, hostId) else listOf(spId)
-                val latch = CountDownLatch(1)
                 val left = maxOf(1000L, endsAt - System.currentTimeMillis())
-                chalAnswer = null
-                chalLatch = latch
-                chalFreeze = true; chalFrozenRem = left
-                endsAt = System.currentTimeMillis() + left
-                chalReq = mapOf("id" to rid, "by" to me.name, "to" to targets,
+                val req = mapOf("id" to me.id, "by" to me.name, "to" to targets,
                     "at" to System.currentTimeMillis(), "left" to left)
-                chalWait = latch
-                push()
+                if (chalReq == null || chalReq!!["d"] != null) activateChallenge(req)
+                else { chalPending.add(req); push() }
             } else {
                 val pd = pend
                 if (pd != null && pd.who.contains(me.id)) {
@@ -410,24 +468,6 @@ class Engine(
                 }
             }
             Unit
-        }
-        chalWait?.let { latch ->
-            latch.await(30000, TimeUnit.MILLISECONDS)
-            val decided = synchronized(lock) {
-                val d = chalReq?.get("d")
-                if (d == null) chalReq = null
-                chalAnswer = null
-                chalLatch = null
-                chalFreeze = false; chalFrozenRem = 0L
-                push()
-                d != null
-            }
-            if (decided) Thread {
-                try { Thread.sleep(9000) } catch (_: InterruptedException) { return@Thread }
-                synchronized(lock) {
-                    if (chalReq?.get("d") != null) { chalReq = null; push() }
-                }
-            }.start()
         }
     }
 
@@ -1063,21 +1103,14 @@ class Engine(
             val sp = synchronized(lock) {
                 if (endDay || queue.isEmpty()) null
                 else { val x = byId(queue.removeAt(0)); speaker = x?.id ?: -1; turn = t;
-                    if (chalCarryId == x?.id) { endsAt = System.currentTimeMillis() + chalCarryMs; chalCarryId = null; chalCarryMs = 0L }
-                    else endsAt = System.currentTimeMillis() + speakMs; x }
+                    val carry = x?.id?.let { chalCarry.remove(it) }
+                    endsAt = System.currentTimeMillis() + (carry ?: speakMs); x }
             }
             if (sp == null) break
             if (!sp.alive) continue
             push()
             awaitL(t, speakMs + if (sp.id == keshishBonus) speakMs else 0)
-            synchronized(lock) {
-                spoken.add(sp.id)
-                if (chalReturnId != null && chalReturnId != sp.id) {
-                    queue.add(0, chalReturnId!!)
-                    chalCarryId = chalReturnId; chalCarryMs = chalReturnMs
-                    chalReturnId = null; chalReturnMs = 0L
-                }
-            }
+            synchronized(lock) { spoken.add(sp.id) }
         }
         synchronized(lock) { speaker = -1; endsAt = 0; phase = "vote" }
         keshishBonus = null
