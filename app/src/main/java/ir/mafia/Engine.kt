@@ -387,33 +387,22 @@ class Engine(
     private fun finalizeChallenges() {
         val dec = chalDecisions.toList()
         if (dec.isEmpty()) return
-        val sp = speaker
+        // چالش فقط بعد از تمام شدن نوبت گوینده وارد صف میشود
         val ids = dec.map { (it["id"] as? Number)?.toInt() ?: -1 }.filter { it > 0 }
         queue.removeAll(ids)
-        val before = dec.filter { (it["d"] as? String) == "before" }.map { (it["id"] as? Number)?.toInt() ?: -1 }
-        val after = dec.filter { (it["d"] as? String) == "after" }.map { (it["id"] as? Number)?.toInt() ?: -1 }
         val rest = queue.toList()
         val left = (dec.first()["left"] as? Number)?.toLong() ?: 1000L
         chalCarry.clear()
         queue.clear()
-        if (before.isNotEmpty()) {
-            queue.addAll(before)
-            if (sp > 0) { queue.add(sp); chalCarry[sp] = left }
-            before.forEach { chalCarry[it] = left }
-            queue.addAll(after)
-            queue.addAll(rest)
-        } else {
-            queue.addAll(after)
-            queue.addAll(rest)
-            endsAt = System.currentTimeMillis() + left
-        }
+        queue.addAll(ids)
+        queue.addAll(rest)
+        endsAt = System.currentTimeMillis() + left
         chalPending.clear(); chalDecisions.clear()
         chalFreeze = false; chalFrozenRem = 0L
         chalReq = mapOf("id" to (ids.firstOrNull() ?: -1), "by" to (dec.first()["by"] ?: ""),
             "to" to (dec.first()["to"] ?: emptyList<Int>()), "at" to (dec.first()["at"] ?: 0L),
-            "d" to (if (before.isNotEmpty()) "before" else "after"), "left" to left, "n" to dec.size)
+            "d" to "after", "left" to left, "n" to dec.size)
         clearChallengeResult()
-        if (before.isNotEmpty()) turn?.countDown()
         push()
     }
 
@@ -463,8 +452,9 @@ class Engine(
                 chalReq!!["d"] == null && (chalReq!!["to"] as? List<*>)?.contains(me.id) == true) {
                 val req = chalReq!!
                 val rid = (req["id"] as? Number)?.toInt() ?: -1
-                val d = (m["d"] as? String) ?: ""
-                if ((d == "before" || d == "after") && rid > 0 && rid != speaker) {
+                // چالش فقط بعد از پایان نوبت گوینده اجرا میشود؛ گزینهٔ «قبل از من» حذف شد
+                val d = "after"
+                if (rid > 0 && rid != speaker) {
                     val left = (req["left"] as? Number)?.toLong()
                         ?: maxOf(1000L, endsAt - System.currentTimeMillis())
                     chalAnswer = d

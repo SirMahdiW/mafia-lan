@@ -243,10 +243,8 @@ input[type="checkbox"]{width:auto;min-height:0}
 .decision-panel h2{font-size:16px;text-align:center;margin:0 0 12px;line-height:1.7}
 .decision-actions{display:grid;grid-template-columns:1fr;gap:10px}
 .decide{min-height:58px;font-weight:800;font-size:15px;border-color:rgba(213,44,255,.55);background:linear-gradient(180deg,rgba(48,0,92,.62),rgba(16,8,25,.96))}
-.decide.before{border-color:var(--gold);box-shadow:0 0 20px rgba(255,196,92,.2)}
 .decide.after{border-color:var(--violet)}
 .decide .ico{width:20px;height:20px;color:var(--violet)}
-.decide.before .ico{color:var(--gold2)}
 
 /* fixed chrome */
 #tm{display:none}
@@ -2742,7 +2740,6 @@ function hostPanel(){
       if(v.me.alive&&v.me.id!=s.cur&&!used.includes(v.me.id))acts.push(b(ic('bolt')+'چالش بده',"act({a:'chal'})",'chal'));
     }
     if(crOpen&&(cr.to||[]).includes(v.me.id)){
-      acts.push(b('چالش قبل از من',"act({a:'chalAns',d:'before'})",'decide before'));
       acts.push(b('چالش بعد از من',"act({a:'chalAns',d:'after'})",'decide after'));
     }
   }
@@ -2830,7 +2827,7 @@ function render(){const v=V||{phase:'lobby',me:null,players:[],log:[],say:null,r
     h=topBar(v,'درخواست چالش','فقط یک بار در هر بازی')+
       '<div class="req-card">'+ic('mega')+'<div><b>درخواست چالش</b><span>'+e(p.by)+' ← '+e(nm(p.id))+'</span><small>فقط یک بار در هر بازی</small></div></div>'+
       tableHTML(v,v.sp||{},{hostJump:false})+
-      '<div class="decision-panel"><h2>چالش را قبل از شما صحبت کند یا بعد از شما؟</h2><div class="decision-actions"><button class="decide before" onclick="act({a:\'chalAns\',d:\'before\'})">'+ic('bolt')+'چالش قبل از من</button><button class="decide after" onclick="act({a:\'chalAns\',d:\'after\'})">'+ic('check')+'چالش بعد از من</button></div></div>';
+      '<div class="decision-panel"><h2>چالش بعد از پایان صحبت شما اجرا میشود</h2><div class="decision-actions"><button class="decide after" onclick="act({a:\'chalAns\',d:\'after\'})">'+ic('check')+'چالش بعد از من</button></div></div>';
   }
  else if(p&&p.kind=='wait')h=waitFx('منتظر بقیه...',p.total?`${p.n} از ${p.total}`:'','⏳');
   else if(v.phase=='introday'){
@@ -2852,8 +2849,8 @@ function render(){const v=V||{phase:'lobby',me:null,players:[],log:[],say:null,r
       tableHTML(v,sp,{hostJump:me.host})+
       '<div class="status-row"><div class="status-card">'+ic('mega')+'<div><b>چالش: '+(used.length?faNum(used.length)+' نفر استفاده کردند':'آماده')+'</b><small>'+(used.length?'به ترتیب نوبت اضافه میشود':'هر نفر فقط یک بار')+'</small></div></div><div class="status-card"><span class="dot"></span><div><b>میکروفون فعال است</b><small>گوینده: '+(sp.cur>0?e(nm(sp.cur)):'—')+'</small></div></div></div>'+
       ((crMine||(CHAL_SENT&&!p&&!cr))?'<div class="req-card">'+ic('mega')+'<div><b>درخواست چالش ارسال شد</b><span>'+e(cr.by||V.me.name)+' منتظر پاسخ گوینده...</span><small>فقط یک بار در هر بازی</small></div></div>':'')+
-      (crTarget?'<div class="decision-panel"><h2>چالش را قبل از شما صحبت کند یا بعد از شما؟</h2><p class="mu c">'+e(cr.by)+' درخواست چالش داده است</p><div class="decision-actions"><button class="decide before" onclick="act({a:\'chalAns\',d:\'before\'})">'+ic('bolt')+'چالش قبل از من</button><button class="decide after" onclick="act({a:\'chalAns\',d:\'after\'})">'+ic('check')+'چالش بعد از من</button></div></div>':'')+
-      (crDone?'<div class="req-card">'+ic('check')+'<div><b>چالش '+(cr.d=='before'?'قبل از':'بعد از')+' گوینده پذیرفته شد</b><span>'+e(cr.by)+'</span></div></div>':'')+
+      (crTarget?'<div class="decision-panel"><h2>چالش بعد از پایان صحبت شما اجرا میشود</h2><p class="mu c">'+e(cr.by)+' درخواست چالش داده است</p><div class="decision-actions"><button class="decide after" onclick="act({a:\'chalAns\',d:\'after\'})">'+ic('check')+'چالش بعد از من</button></div></div>':'')+
+      (crDone?'<div class="req-card">'+ic('check')+'<div><b>چالش بعد از گوینده پذیرفته شد</b><span>'+e(cr.by)+'</span></div></div>':'')+
       '<div class="control-dock">'+
       (canChal?'<button class="chal" onclick="act({a:\'chal\'})">'+ic('bolt')+'چالش بده</button>':'')+
       (mine&&sp.cur>0?'<button onclick="act({a:\'next\'})">تمام شد، نفر بعدی</button>':'')+
