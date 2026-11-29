@@ -329,14 +329,23 @@ class Engine(
                 chalUsed.add(me.id)
                 val rid = me.id
                 val spId = speaker
-                ask(listOf(spId), { _ -> mapOf("kind" to "chal", "id" to rid, "by" to me.name) },
-                    { q, mm -> val d = (mm["d"] as? String) ?: ""; if (d == "before") {
-                        turn?.countDown()
-                        queue.add(0, rid)
-                        chalResumeId = spId
-                        chalResumeAt = endsAt
-                    } else { queue.add(0, rid) }
-                    true }, if (manual) 0L else 30000L)
+                val hostId = pl.firstOrNull { it.host && it.alive }?.id ?: -1
+                val targets = if (hostId > 0 && hostId != spId) listOf(spId, hostId) else listOf(spId)
+                var answered = false
+                ask(targets, { _ -> mapOf("kind" to "chal", "id" to rid, "by" to me.name) },
+                    { q, mm ->
+                        if (answered) true else {
+                            answered = true
+                            val d = (mm["d"] as? String) ?: ""
+                            if (d == "before") {
+                                turn?.countDown()
+                                queue.add(0, rid)
+                                chalResumeId = spId
+                                chalResumeAt = endsAt
+                            } else { queue.add(0, rid) }
+                            true
+                        }
+                    }, if (manual) 0L else 30000L)
             } else {
                 val pd = pend
                 if (pd != null && pd.who.contains(me.id)) {

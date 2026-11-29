@@ -2560,7 +2560,14 @@ const nm=id=>(V.players.find(p=>p.id==id)||{}).name||'';
 const av=n=>`<span class="av">${e(((n||'?').match(/\d+$/)||[(n||'?')[0]])[0])}</span>`;
 function qrSvg(u){try{const q=qrcode(0,'M');q.addData(u);q.make();return q.createSvgTag({cellSize:4,margin:0,scalable:true})}catch(x){return ''}}
 const grid=o=>'<div class="g">'+o.map(id=>`<button class="nm" onclick="act({t:${id}})">${av(nm(id))}${e(nm(id))}</button>`).join('')+'</div>';function pickOpts(p){const o=p.opts||[];if(o.length&&typeof o[0]==='string')return '<div class="g">'+o.map(x=>'<button class="nm" onclick="act({t:\''+x+'\'})">'+e(x)+'</button>').join('')+'</div>';return grid(o)}
-function godView(){if(!V||!V.local)return;ov.dataset.gv=1;ov.innerHTML=`<div><h1>👁️ نمای گرداننده</h1><p class="mu">برای زنده/مرده کردن دستی یک نفر روی اسمش بزنید.</p>`+V.players.map(q=>`<div class="clay pl ${q.alive?'':'x'}" onclick="if(confirm('وضعیت ${e(q.name)} عوض شود؟'))act({a:'toggle',t:${q.id}})">${av(q.name)}<b>${e(q.name)}</b><span class="mu">${(RM[q.role]||RM.cit)[0]} ${q.rn}${q.alive?'':' (مرده)'}</span></div>`).join('')+`<button class="big" onclick="ov.style.display='none';delete ov.dataset.gv">بستن</button></div>`;ov.style.display='block'}
+function godView(){
+  if(!V||!(V.local||(V.me&&V.me.host)))return;
+  const hostMode=!!(V.me&&V.me.host)&&!V.local;
+  ov.dataset.gv=1;
+  const clk=q=>hostMode?'':` onclick="if(confirm('وضعیت ${e(q.name)} عوض شود؟'))act({a:'toggle',t:${q.id}})"`;
+  ov.innerHTML=`<div><h1>👁️ نمای گرداننده</h1><p class="mu">${hostMode?'نقش تمام بازیکنان را میبینید.':'برای زنده/مرده کردن دستی یک نفر روی اسمش بزنید.'}</p>`+V.players.map(q=>`<div class="clay pl ${q.alive?'':'x'}"${clk(q)}>${av(q.name)}<b>${e(q.name)}</b><span class="mu">${(RM[q.role]||RM.cit)[0]} ${q.rn||''}${q.alive?'':' (مرده)'}</span></div>`).join('')+`<button class="big" onclick="ov.style.display='none';delete ov.dataset.gv">بستن</button></div>`;
+  ov.style.display='block';
+}
 function rules(){ov.innerHTML=`<div><h1>شرح بازی</h1><div class="clay blk"><b>🎯 هدف</b><p class="mu">شهروندان مافیا را پیدا و با رأی حذف می‌کنند؛ مافیا شب‌ها شهر را کم می‌کند و وقتی برنده است که تعدادش به شهروندان برسد.</p></div>`+GR.map(g=>`<div class="clay blk"><b>${g[0]}</b>${g[1].map(k=>`<p><b>${RM[k][0]} ${RM[k][1]}</b><br><span class="mu">${RM[k][2]}</span>${REFMAP[k]?` <span class="lnk" onclick="guide('${k}')">📖 توضیح کامل نقش</span>`:''}</p>`).join('')}</div>`).join('')+`<div class="clay blk"><b>${RM.mafia[0]} ${RM.mafia[1]} و ${RM.cit[0]} ${RM.cit[1]}</b><p class="mu">${RM.cit[2]}</p></div><div class="clay blk"><b>🌙 شب</b><p class="mu">همه چشم‌ها را می‌بندند. صدا هر نقش را جدا بیدار می‌کند؛ او انتخاب می‌کند و دوباره می‌خوابد.</p><b>☀️ روز</b><p class="mu">هر نفر به نوبت صحبت می‌کند، سپس رأی‌گیری. بیشترین رأی حذف می‌شود.</p></div><button class="big" onclick="roleBook()">📖 کتاب نقش‌ها (توضیح کامل)</button><button class="big" onclick="guideBook()">📖 آموزش بازی</button><button class="big" onclick="ov.style.display='none'">بستن</button></div>`;ov.style.display='block'}
 const MSFR=['raees_mafia','doctor_lecter','spy','terrorist','bomber','good_man','vakil','matador','blocker','natasha','sharlatan'];
 function tgl(k){CFG[k]=!CFG[k];if(MSFR.includes(k)&&CFG[k])CFG.mafia=Math.max(CFG.mafia,MSFR.filter(x=>CFG[x]).length);sc();render()}
@@ -2622,7 +2629,7 @@ function render(){const v=V||{phase:'lobby',me:null,players:[],log:[],say:null,r
  else if(p&&p.kind=='vote')h=`<h2>رأی‌گیری</h2><p class="mu">به چه کسی رأی می‌دهی؟</p><button onclick="act({t:-1})">ممتنع</button>`+grid(p.opts);
  else if(p&&p.kind=='chal'){h=`<header class="scr-head"><h1>چالش</h1><span class="badge">در حال مذاکره</span></header><div class="clay card"><p class="mu">${e(p.by)} به ${e(nm(p.id))} چالش می‌دهد.</p><h2>قبل یا بعد از حرف او چالش بدهید؟</h2><p class="mu">صحبت‌کننده تعیین می‌کند چالش قبل یا بعد از حرفش باشد.</p></div><div class="g"><button class="nm" onclick="act({a:'chalAns',d:'before'})">قبل از او</button><button class="nm" onclick="act({a:'chalAns',d:'after'})">بعد از او</button></div>`}
  else if(p&&p.kind=='wait')h=`<div class="z mu">منتظر بقیه...${p.total?` (${p.n} از ${p.total})`:''}</div>`;
- else if(v.phase=='introday'){const s=v.sp||{cur:-1,q:[],done:[]};h=`<header class="scr-head"><h1>معرفی نام</h1><span class="badge">${v.players.length} بازیکن</span></header>`+v.players.map(x=>`<div class="clay pl ${x.alive?'':'x'} ${x.id==s.cur?'m':''}" style="cursor:default"><b>${e(x.name)}</b><span class="mu">${(s.done||[]).includes(x.id)?'✅':(x.id==s.cur?'در حال صحبت':'منتظر ')}${(RM[x.role]||RM.cit)[0]} ${x.rn||''}</span></div>`).join('')+`<p class="mu c">زمان باقی‌مانده: ${Math.max(0,Math.round((v.rem||0)/1000))} ثانیه.</p>`}
+ else if(v.phase=='introday'){const s=v.sp||{cur:-1,q:[],done:[]};h=`<header class="scr-head"><h1>معرفی نام</h1><span class="badge">${v.players.length} بازیکن</span></header>`+v.players.map(x=>`<div class="clay pl ${x.alive?'':'x'} ${x.id==s.cur?'m':''}" style="cursor:default"><b>${e(x.name)}</b><span class="mu">${(s.done||[]).includes(x.id)?'✅':(x.id==s.cur?'در حال صحبت':'منتظر ')}${(RM[x.role]||RM.cit)[0]} ${x.rn||''}</span></div>`).join('')+`<p class="mu c">زمان باقی‌مانده: ${Math.max(0,Math.round((v.rem||0)/1000))} ثانیه.</p>`+(me.host?'<div class="g"><button onclick="act({a:\'next\'})">تمام شد، نفر بعدی</button><button onclick="godView()">👁️ نقشها</button></div>':'')}
 
  else if(night)h=`<div class="z mu">${me.alive?'همه خوابیده‌اند…':'شما از بازی خارج شده‌اید.'}</div>`;
   else if(v.phase=='day'){
@@ -2641,7 +2648,7 @@ function render(){const v=V||{phase:'lobby',me:null,players:[],log:[],say:null,r
       `<div class="rt-wrap"><div class="rt"><div class="rt-core"><span class="rt-lab">میز گرد</span><div class="rt-name">${s.cur>0?e(nm(s.cur)):'—'}</div></div>${seats}</div></div>`+
       (canChal?'<button class="chal" onclick="act({a:\'chal\'})">⚔️ چالش بده</button>':'')+
       (ml&&s.cur>0?'<button class="big" onclick="act({a:\'next\'})">تمام شد، نفر بعدی</button>':'')+
-      (me.host?'<div class="g"><button onclick="act({a:\'add\'})">➕ ۱۵ ثانیه</button><button onclick="act({a:\'skip\'})">رفتن به رأی\u200cگیری</button></div><p class="mu c">برای جابه\u200cجایی نوبت روی اسم نفرات بزنید.</p>':'');
+      (me.host?'<div class="g"><button onclick="act({a:\'add\'})">➕ ۱۵ ثانیه</button><button onclick="act({a:\'skip\'})">رفتن به رأی\u200cگیری</button><button onclick="godView()">👁️ نقشها</button></div><p class="mu c">برای جابه\u200cجایی نوبت روی اسم نفرات بزنید.</p>':'');
   }
  else h=`<div class="z mu">${me.alive?'منتظر بقیه...':'شما از بازی خارج شده‌اید.'}</div>`;
  $.innerHTML=h;
@@ -2649,7 +2656,7 @@ function render(){const v=V||{phase:'lobby',me:null,players:[],log:[],say:null,r
   ['touchstart','mousedown'].forEach(x=>hb.addEventListener(x,ev=>{ev.preventDefault();on()}));['touchend','touchcancel','mouseup','mouseleave'].forEach(x=>hb.addEventListener(x,off))}
  pz.style.display=v.paused?'flex':'none';pz.innerHTML=v.paused?'⏸ بازی متوقف شد'+(me.host?'<button class="big" onclick="act({a:\'resume\'})">ادامه بازی ▶</button>':''):'';
  pb.style.display=me&&me.host&&['reveal','intro','night','day','vote'].includes(v.phase)&&!v.paused?'block':'none';
- gv.style.display=v.local&&!['lobby','end'].includes(v.phase)?'block':'none';if(ov.dataset.gv&&ov.style.display=='block'&&v.local)godView();buzz(v);speak(v.say)}
+ gv.style.display=(v.local||(v.me&&v.me.host))&&!['lobby','end'].includes(v.phase)?'block':'none';if(ov.dataset.gv&&ov.style.display=='block')godView();buzz(v);speak(v.say)}
 let lastBuzz='';function buzz(v){if(v.local||!v.me)return;const mine=v.phase=='day'&&v.sp&&v.sp.cur==v.me.id,p=v.prompt,k=mine?'turn'+v.sp.cur+v.night:(p&&p.kind!='wait'&&p.kind!='reveal'?JSON.stringify(p)+v.phase:'');if(k&&k!=lastBuzz){try{navigator.vibrate&&navigator.vibrate([200,100,200])}catch(x){}}lastBuzz=k}
 setInterval(()=>{if(V&&V.rem){const s=Math.max(0,Math.round((V.paused?V.rem:V.rem-(Date.now()-V.t0))/1000));tm.textContent=Math.floor(s/60)+':'+String(s%60).padStart(2,'0')}},500);
 let joining=false;
