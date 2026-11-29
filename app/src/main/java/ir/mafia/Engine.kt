@@ -112,6 +112,7 @@ class Engine(
     @Volatile private var chalFrozenRem = 0L
     @Volatile private var stopGame = false
     private var dayNo = 0
+    private var speakStart = 0   // تصادفی در هر بازی: اولین گوینده همیشه یک نفر نباشد
     @Volatile private var local = false
     @Volatile private var localToken: String? = null
     private val ctl = P(0, "", "گرداننده").also { it.host = true }
@@ -205,6 +206,9 @@ class Engine(
             q.armor = roles[i] == "arm" || roles[i] == "raees_mafia" || roles[i] == "ghatel" || roles[i] == "zoodiak"
         }
         phase = "reveal"
+        // نقطهٔ شروع نوبت صحبت در هر بازی تصادفی است (همیشه بازیکن ۱ نباشد)
+        speakStart = if (pl.isEmpty()) 0 else kotlin.random.Random.nextInt(pl.size)
+        dayNo = 0
         Thread { run() }.start()
         return true
     }
@@ -554,7 +558,8 @@ class Engine(
     // ???? ???????: ?? ???? ?? ?????? ?? ?????? ??????? -> ?????? ?????? ?? ??? ???? (30 ????) -> ?? ???????
     private fun introDay() {
         phase = "introday"; push()
-        val ids = pl.map { it.id }
+        val all = pl.map { it.id }
+        val ids = if (all.isEmpty()) all else all.drop(speakStart % all.size) + all.take(speakStart % all.size)
         var i = 0
         while (i < ids.size) {
             if (stopGame) return
@@ -1092,7 +1097,7 @@ class Engine(
         silenced = null
         if (sil != null) synchronized(lock) { log.add((byId(sil)?.name ?: "") + " امروز ساکت است.") }
         val ids = alive().map { it.id }.filter { it != sil }
-        val st = if (ids.isEmpty()) 0 else dayNo % ids.size
+        val st = if (ids.isEmpty()) 0 else (speakStart + dayNo) % ids.size
         synchronized(lock) { dayNo++; phase = "day"; queue.clear(); queue.addAll(ids.drop(st) + ids.take(st)); spoken.clear(); endDay = false }
         say(3, "روز شد. همه چشم‌ها را باز کنید.", false)
         if (manual) askCont("روز شد؛ همه چشم‌ها را باز کنید. (بعد از ادامه، نوبت صحبت‌ها شروع می‌شود)")
