@@ -414,13 +414,21 @@ class Engine(
         }
         chalWait?.let { latch ->
             latch.await(30000, TimeUnit.MILLISECONDS)
-            synchronized(lock) {
-                if (chalReq?.get("d") == null) chalReq = null
+            val decided = synchronized(lock) {
+                val d = chalReq?.get("d")
+                if (d == null) chalReq = null
                 chalAnswer = null
                 chalLatch = null
                 chalFreeze = false; chalFrozenRem = 0L
                 push()
+                d != null
             }
+            if (decided) Thread {
+                try { Thread.sleep(9000) } catch (_: InterruptedException) { return@Thread }
+                synchronized(lock) {
+                    if (chalReq?.get("d") != null) { chalReq = null; push() }
+                }
+            }.start()
         }
     }
 
