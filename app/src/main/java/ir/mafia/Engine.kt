@@ -376,13 +376,12 @@ class Engine(
                     chalReq = mapOf("id" to rid, "by" to (req["by"] ?: ""), "to" to (req["to"] ?: emptyList<Int>()),
                         "at" to (req["at"] ?: 0L), "d" to d, "left" to left)
                     endsAt = now + left
+                    queue.remove(rid)
+                    queue.add(0, rid)
                     if (d == "before") {
                         chalCarryId = rid; chalCarryMs = left
                         chalReturnId = speaker; chalReturnMs = left
-                        queue.add(0, rid)
                         turn?.countDown()
-                    } else {
-                        queue.add(0, rid)
                     }
                     chalLatch?.countDown()
                     push()
