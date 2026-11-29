@@ -27,7 +27,7 @@ body{
   background-image:radial-gradient(110% 70% at 50% -12%,rgba(160,0,255,.24),transparent 62%),radial-gradient(90% 60% at 50% 110%,rgba(217,154,54,.10),transparent 58%),linear-gradient(180deg,#0B0612,#08050D 70%);
   min-height:100dvh;overflow-x:hidden;-webkit-user-select:none;user-select:none;
 }
-#app{max-width:480px;margin:0 auto;padding:12px 12px calc(78px + env(safe-area-inset-bottom,0px));position:relative;z-index:1}
+#app{max-width:480px;min-height:100dvh;margin:0 auto;padding:12px 12px calc(78px + env(safe-area-inset-bottom,0px));position:relative;z-index:1;display:flex;flex-direction:column}
 h1,h2,h3{margin:6px 0;font-weight:800;line-height:1.45}
 h1{font-size:28px;animation:mafFade .35s var(--ease) both}
 h2{font-size:19px;margin:12px 0 8px;animation:mafFade .32s var(--ease) both}
@@ -118,6 +118,16 @@ input[type="checkbox"]{width:auto;min-height:0}
 .ico{display:inline-flex;width:1.15em;height:1.15em;align-items:center;justify-content:center;flex:none}
 .ico svg{width:100%;height:100%;display:block}
 
+/* full-screen game shell */
+.game-screen{display:flex;flex-direction:column;min-height:calc(100dvh - 24px - env(safe-area-inset-bottom,0px))}
+.game-screen .table-zone{flex:1 1 auto;align-items:center;margin:2px 0}
+.game-screen .status-row,.game-screen .control-dock{flex:none}
+.act-timer{display:flex;align-items:center;gap:9px;padding:9px 13px;margin:10px 0;border-radius:var(--r-lg);background:linear-gradient(135deg,rgba(48,0,92,.72),rgba(9,5,15,.96));border:1px solid rgba(213,44,255,.6);box-shadow:0 0 22px rgba(160,0,255,.3),inset 0 1px 0 rgba(255,255,255,.08);font-size:12px;color:var(--text2)}
+.act-timer .ico{width:20px;height:20px;color:var(--violet)}
+.act-timer b{margin-right:auto;color:var(--violet);font-size:15px;text-shadow:0 0 12px rgba(213,44,255,.7)}
+.act-timer.low{border-color:rgba(255,59,85,.75);box-shadow:0 0 22px rgba(255,59,85,.35)}
+.act-timer.low b{color:#ff9aa8}
+
 /* gameplay header */
 .topbar{position:relative;display:flex;align-items:center;justify-content:space-between;gap:8px;margin:2px 0 12px;padding:10px 12px;border-radius:var(--r-lg);background:linear-gradient(180deg,rgba(28,13,46,.96),rgba(9,5,15,.98));border:1px solid var(--line);box-shadow:var(--shadow),inset 0 1px 0 rgba(255,255,255,.08);overflow:hidden}
 .topbar:before{content:"";position:absolute;top:0;right:18px;left:18px;height:1px;background:linear-gradient(90deg,transparent,rgba(255,196,92,.75),transparent)}
@@ -136,7 +146,7 @@ input[type="checkbox"]{width:auto;min-height:0}
 /* circular table */
 .table-zone{width:100%;display:flex;justify-content:center;margin:6px 0 10px}
 .table-stage{position:relative;width:min(94vw,400px);aspect-ratio:1;border-radius:50%;--seat:clamp(56px,16vw,72px)}
-.table-stage[data-many="1"]{--seat:clamp(44px,12vw,58px)}
+.table-stage[data-many="1"]{--seat:clamp(38px,10.5vw,54px)}
 .mafia-table{position:absolute;inset:8%;border-radius:50%;border:3px solid var(--gold2);background:radial-gradient(circle at 42% 32%,rgba(217,154,54,.09),transparent 32%),radial-gradient(circle at 62% 72%,rgba(213,44,255,.10),transparent 38%),conic-gradient(from 20deg,#0E0915,#1A1224 18%,#0B0712 36%,#20162C 55%,#09060E 78%,#160F20);box-shadow:0 0 0 5px rgba(217,154,54,.13),0 0 0 10px rgba(8,5,13,.72),0 0 42px rgba(160,0,255,.30),0 0 82px rgba(255,196,92,.16),inset 0 0 46px rgba(0,0,0,.94);overflow:hidden}
 .mafia-table:before{content:"";position:absolute;inset:4%;border-radius:50%;border:1px solid rgba(255,196,92,.28);box-shadow:inset 0 0 0 4px rgba(8,5,13,.5),inset 0 0 0 5px rgba(255,196,92,.12)}
 .mafia-table:after{content:"";position:absolute;inset:0;border-radius:50%;opacity:.62;background:repeating-linear-gradient(118deg,transparent 0 18px,rgba(255,255,255,.045) 19px,transparent 21px),repeating-linear-gradient(38deg,transparent 0 38px,rgba(213,44,255,.06) 39px,transparent 43px),radial-gradient(circle at 50% 50%,transparent 44%,rgba(255,196,92,.08) 62%,transparent 72%)}
@@ -2572,7 +2582,7 @@ function topBar(v,title,sub,dur){
 }
 function tableHTML(v,s,opt){
   opt=opt||{};const cur=(s&&s.cur)||-1,used=v.chal||[],n=Math.max(1,v.players.length),host=!!(V&&V.me&&V.me.host);
-  const rad=n<=8?42:(n<=12?40:37),total=Math.max(1000,Math.round((v.speakSec||30)*1000)),rem=Math.max(0,v.rem||0);
+  const rad=n<=8?42:(n<=12?38:34),total=Math.max(1000,Math.round((v.speakSec||30)*1000)),rem=Math.max(0,v.rem||0);
   const pct=v.rem>0?Math.min(100,rem/total*100):100,low=rem>0&&rem<6000?' low':'';
   const seats=v.players.map((x,i)=>{
     const ang=(-90+360*i/n)*Math.PI/180,xx=(Math.cos(ang)*rad).toFixed(2),yy=(Math.sin(ang)*rad).toFixed(2);
@@ -2582,7 +2592,7 @@ function tableHTML(v,s,opt){
     const mic=x.alive?'<span class="mic'+(x.id==cur?'':' muted')+'">'+IC.mic+'</span>':'';
     return '<div class="'+cls+'" style="--x:'+xx+'%;--y:'+yy+'%"'+jump+'><span class="num">'+faNum(i+1)+'</span>'+mic+av(x.name)+'<b>'+e(x.name)+'</b><small>'+st+'</small></div>';
   }).join('');
-  return '<div class="table-zone"><div class="table-stage" data-many="'+(n>10?1:0)+'"><div class="mafia-table"><div class="table-core"><div class="crest">'+IC.mask+'</div><b>MAFIA</b><span>مافیا لن</span></div></div><div class="ring-timer'+low+'" id="ringTimer" style="--pct:'+pct.toFixed(1)+'%"><span id="ringNum">'+faNum(Math.ceil(rem/1000))+'</span><small>ثانیه</small></div>'+seats+'</div></div>';
+  return '<div class="table-zone"><div class="table-stage" data-many="'+(n>8?1:0)+'"><div class="mafia-table"><div class="table-core"><div class="crest">'+IC.mask+'</div><b>MAFIA</b><span>مافیا لن</span></div></div><div class="ring-timer'+low+'" id="ringTimer" style="--pct:'+pct.toFixed(1)+'%"><span id="ringNum">'+faNum(Math.ceil(rem/1000))+'</span><small>ثانیه</small></div>'+seats+'</div></div>';
 }
 
 const HQ=/[?&]host/.test(location.search);let V=null,tok=ls('mf_tok'),es=null,lastSay=0,MODE=null,LN=7,LSEL=null,TL={},cur={role:'cit',rn:''};
@@ -2606,7 +2616,7 @@ function rolePage(id){const r=REFL[id];if(!r)return;const im=r.images&&r.images[
  ov.innerHTML=`<div><h1 class="ghead">${e(r.name_fa)}</h1><p class="mu c">${e(r.team_fa)}${r.aliases_fa&&r.aliases_fa.length?' — '+e(r.aliases_fa.join('، ')):''}</p><div class="gd">${im}<div style="flex:1"><div class="gsum">${e(r.short_desc_fa)}</div></div></div><div class="clay blk gtxt">${e(r.desc_fa||r.short_desc_fa)}</div>${r.audio?'<button class="big" onclick="playRefById(\''+r.id+'\')">🔊 پخش صدای نقش</button>':''}<button class="big" onclick="roleBook()">بازگشت به کتاب نقش‌ها</button><button class="big" onclick="ov.style.display=\'none\'">بستن</button></div>`;ov.style.display='block'}
 const ALL=GR.flatMap(g=>g[1]);
 let CFG;try{CFG=JSON.parse(ls('mf_cfg')||'null')}catch(x){}
-CFG=Object.assign({speak:45,mafia:2,reveal:true,votes:false,docRule:true,manual:true,voice:false,twoRound:true},CFG||{});
+CFG=Object.assign({speak:30,mafia:2,reveal:true,votes:false,docRule:true,manual:false,voice:false,twoRound:true},CFG||{});
 let RO=[],SEL=new Set();try{RO=JSON.parse(ls('mf_ro')||'[]');SEL=new Set(JSON.parse(ls('mf_sel')||'[]'))}catch(x){}
 const sr=()=>{ls('mf_ro',JSON.stringify(RO));ls('mf_sel',JSON.stringify([...SEL]))};
 const names=()=>RO.filter(n=>SEL.has(n));
@@ -2628,7 +2638,7 @@ function speak(s){if(!s||s.n==lastSay)return;lastSay=s.n;sb.textContent=s.t;if(l
  const tts=()=>{try{const v=speechSynthesis.getVoices().find(v=>v.lang.toLowerCase().startsWith('fa'));if(!v)return;const u=new SpeechSynthesisUtterance(s.t);u.voice=v;u.lang='fa-IR';u.rate=.8;u.pitch=.7;speechSynthesis.cancel();speechSynthesis.speak(u)}catch(x){}};
  if(!s.k)return tts();AU.onerror=tts;AU.src='/audio/'+String(s.k).padStart(2,'0')+'.mp3';AU.play().catch(tts)}
 let esSeq=0;
-function connect(){const t=tok||'',id=++esSeq;if(es)es.close();es=new EventSource('/events?t='+t);es.onmessage=m=>{if(id!==esSeq)return;V=JSON.parse(m.data);V.t0=Date.now();if(CHAL_SENT&&(V.phase!=='day'||Date.now()-CHAL_SENT.t>35000))CHAL_SENT=null;
+function connect(){const t=tok||'',id=++esSeq;if(es)es.close();es=new EventSource('/events?t='+t);es.onmessage=m=>{if(id!==esSeq)return;V=JSON.parse(m.data);V.t0=Date.now();if(V.chalReq&&CHAL_SENT&&V.chalReq.id===CHAL_SENT.id)CHAL_SENT=null;if(CHAL_SENT&&(V.phase!=='day'||Date.now()-CHAL_SENT.t>35000))CHAL_SENT=null;
  if(V.local){V.me={id:0,name:'گرداننده',host:true,alive:true,role:'',rn:'',m:0};const ids=Object.keys(V.prompts||{});V.actor=ids.length?+ids[0]:null;V.prompt=ids.length?V.prompts[ids[0]]:null}
  else if(t&&!V.me){ls('mf_tok','');tok=null}
  render()};es.onerror=()=>{if(!V&&document.getElementById('er'))showErr('ارتباط با سرور قطع شد؛ دوباره تلاش کنید')}}
@@ -2644,7 +2654,7 @@ function hostPanel(){
   if(!V||!V.me||!V.me.host)return;
   const v=V,s=v.sp||{cur:-1,q:[],done:[]},used=v.chal||[],p=v.prompt||{},n=v.players.length;
   const b=(label,expr,cls)=>'<button class="'+(cls||'')+'" onclick="'+expr+';ov.style.display=\'none\';delete ov.dataset.hp">'+label+'</button>';
-  const acts=[];
+  const acts=[],cr=v.chalReq||{},crOpen=cr&&!cr.d&&Date.now()-(cr.at||0)<31000;
   if(v.phase=='lobby'){
     acts.push(b(ic('bolt')+'شروع بازی',"hostSetup()",'big'));
     acts.push(b(ic('users')+'انتخاب سناریو',"hostSetup()"));
@@ -2652,23 +2662,25 @@ function hostPanel(){
     acts.push(b(ic('bolt')+'بازی جدید',"act({a:'reset'})",'big'));
   }else{
     acts.push(v.paused?b('ادامه بازی ▶',"act({a:'resume'})",'big'):b('توقف بازی',"act({a:'pause'})"));
+    acts.push(b('پرش از مرحلهٔ فعلی',"act({a:'force'})"));
+    acts.push(b('بازی جدید (ریست)',"act({a:'reset'})",'big'));
     if(v.phase=='day'||v.phase=='introday')acts.push(b('نفر بعدی',"act({a:'next'})"));
     if(v.phase=='day'){
       acts.push(b('+ ۱۵ ثانیه',"act({a:'add'})"));
       acts.push(b('رفتن به رأیگیری',"act({a:'skip'})"));
       if(v.me.alive&&v.me.id!=s.cur&&!used.includes(v.me.id))acts.push(b(ic('bolt')+'چالش بده',"act({a:'chal'})",'chal'));
     }
-    if(p.kind=='chal'){
+    if(crOpen&&(cr.to||[]).includes(v.me.id)){
       acts.push(b('چالش قبل از من',"act({a:'chalAns',d:'before'})",'decide before'));
       acts.push(b('چالش بعد از من',"act({a:'chalAns',d:'after'})",'decide after'));
     }
   }
   acts.push(b(ic('book')+'قوانین بازی',"rules()"));
   acts.push(b(ls('mf_mute')=='1'?'🔊 صدا روشن':'🔇 بدون صدا',"ls('mf_mute',ls('mf_mute')=='1'?'0':'1')"));
-  let seats='';
+  let seats='<h2>مدیریت بازیکنان</h2><div class="hp-grid">'+v.players.map(x=>b(e(x.name)+' ('+(x.alive?'حذف':'برگردان')+')',"act({a:'"+(x.alive?'elim':'revive')+"',t:"+x.id+"})")).join('')+'</div>';
   if(v.phase=='day'){
     const others=v.players.filter(x=>x.alive&&x.id!=s.cur);
-    seats='<h2>جابهجایی نوبت</h2><div class="hp-grid">'+(others.length?others.map(x=>b(e(x.name),"act({a:'jump',t:"+x.id+"})")).join(''):'<div class="host-note">کسی برای جابهجایی نیست.</div>')+'</div>';
+    seats+='<h2>جابهجایی نوبت</h2><div class="hp-grid">'+(others.length?others.map(x=>b(e(x.name),"act({a:'jump',t:"+x.id+"})")).join(''):'<div class="host-note">کسی برای جابهجایی نیست.</div>')+'</div>';
   }
   ov.dataset.hp=1;delete ov.dataset.gs;
   ov.innerHTML='<div class="host-panel"><div class="hp-badge">کنترل کامل</div><h1>کنترل میزبان</h1><p class="mu c">همه کارها از همین پنل</p><div class="host-note">نقشها مخفی است؛ فقط کنترل بازی در اختیار شماست.</div><div class="hp-grid">'+acts.join('')+'</div>'+seats+'<button class="big" onclick="ov.style.display=\'none\';delete ov.dataset.hp">بستن</button></div>';
@@ -2718,7 +2730,7 @@ function render(){const v=V||{phase:'lobby',me:null,players:[],log:[],say:null,r
     <nav class="home-nav"><button class="nav-card" onclick="rules()">${ic('book')}<b>شرح بازی</b></button><button class="nav-card" onclick="roleBook()">${ic('cards')}<b>کتاب نقشها</b></button><button class="nav-card" onclick="guideBook()">${ic('grad')}<b>آموزش</b></button></nav>
   </div>`;
   }
-  const me=v.me,p=v.prompt,n=v.players.length;
+  const me=v.me,p=v.prompt,n=v.players.length,cr=v.chalReq||{},crOpen=cr&&!cr.d&&Date.now()-(cr.at||0)<31000,crMine=crOpen&&cr.id==me.id,crTarget=crOpen&&(cr.to||[]).includes(me.id),crDone=cr&&cr.d&&Date.now()-(cr.at||0)<9000;
  if(v.phase=='lobby'){h=`<header class="scr-head"><h1>سالن انتظار</h1><span class="badge">${n} بازیکن</span></header><div class="g">`+v.players.map((q,i)=>`<div class="clay nm"><span class="seat">${i+1}</span>${av(q.name)}${e(q.name)}</div>`).join('')+'</div>';
   if(me.host){
    if(v.urls&&v.urls.length)h+=`<div class="clay blk c"><p class="mu">QR را اسکن کنید (همه به هات‌اسپات وصل باشند)</p>${v.urls.slice().sort((a,b)=>(b.includes('192.168.')-a.includes('192.168.'))).slice(0,3).map(u=>`<div style="margin:10px 0"><div style="display:inline-block;background:#fff;padding:10px;border-radius:18px;width:190px">${qrSvg(u)}</div><p dir="ltr"><b>${u}</b></p></div>`).join('')}</div>`;
@@ -2752,7 +2764,8 @@ function render(){const v=V||{phase:'lobby',me:null,players:[],log:[],say:null,r
     h=topBar(v,'روز معارفه','قبل از شب معارفه')+
       '<div class="logline">هر نفر ' + faNum(Math.round(v.speakSec||30)) + ' ثانیه نام خودش را می گوید و سپس نفر بعدی صحبت می کند.</div>'+
       tableHTML(v,sp,{hostJump:false})+
-      '<div class="status-row"><div class="status-card">'+ic('users')+'<div><b>نفر '+(sp.cur>0?e(nm(sp.cur)):'—')+'</b><small>در حال معرفی</small></div></div><div class="status-card"><span class="dot"></span><div><b>میکروفون فعال است</b><small>اتصال محلی پایدار</small></div></div></div>';
+      '<div class="status-row"><div class="status-card">'+ic('users')+'<div><b>نفر '+(sp.cur>0?e(nm(sp.cur)):'—')+'</b><small>در حال معرفی</small></div></div><div class="status-card"><span class="dot"></span><div><b>میکروفون فعال است</b><small>اتصال محلی پایدار</small></div></div></div>'+
+      (sp.cur>0&&(me.id==sp.cur||me.host)?'<div class="control-dock"><button onclick="act({a:\'next\'})">تمام شد، نفر بعدی</button></div>':'');
 
   }
 
@@ -2764,21 +2777,24 @@ function render(){const v=V||{phase:'lobby',me:null,players:[],log:[],say:null,r
       (v.log.length?'<div class="logline">'+e(v.log[v.log.length-1])+'</div>':'')+
       tableHTML(v,sp,{hostJump:me.host})+
       '<div class="status-row"><div class="status-card">'+ic('mega')+'<div><b>چالش: '+(used.length?faNum(used.length)+' نفر استفاده کردند':'آماده')+'</b><small>'+(used.length?'به ترتیب نوبت اضافه میشود':'هر نفر فقط یک بار')+'</small></div></div><div class="status-card"><span class="dot"></span><div><b>میکروفون فعال است</b><small>گوینده: '+(sp.cur>0?e(nm(sp.cur)):'—')+'</small></div></div></div>'+
-      (CHAL_SENT&&!p?'<div class="req-card">'+ic('mega')+'<div><b>درخواست چالش ارسال شد</b><span>منتظر پاسخ گوینده...</span><small>فقط یک بار در هر بازی</small></div></div>':'')+
+      ((crMine||(CHAL_SENT&&!p&&!cr))?'<div class="req-card">'+ic('mega')+'<div><b>درخواست چالش ارسال شد</b><span>'+e(cr.by||V.me.name)+' منتظر پاسخ گوینده...</span><small>فقط یک بار در هر بازی</small></div></div>':'')+
+      (crTarget?'<div class="decision-panel"><h2>چالش را قبل از شما صحبت کند یا بعد از شما؟</h2><p class="mu c">'+e(cr.by)+' درخواست چالش داده است</p><div class="decision-actions"><button class="decide before" onclick="act({a:\'chalAns\',d:\'before\'})">'+ic('bolt')+'چالش قبل از من</button><button class="decide after" onclick="act({a:\'chalAns\',d:\'after\'})">'+ic('check')+'چالش بعد از من</button></div></div>':'')+
+      (crDone?'<div class="req-card">'+ic('check')+'<div><b>چالش '+(cr.d=='before'?'قبل از':'بعد از')+' گوینده پذیرفته شد</b><span>'+e(cr.by)+'</span></div></div>':'')+
       '<div class="control-dock">'+
       (canChal?'<button class="chal" onclick="act({a:\'chal\'})">'+ic('bolt')+'چالش بده</button>':'')+
       (mine&&sp.cur>0?'<button onclick="act({a:\'next\'})">تمام شد، نفر بعدی</button>':'')+
       '</div>';
   }
  else h=`<div class="z mu">${me.alive?'منتظر بقیه...':'شما از بازی خارج شده‌اید.'}</div>`;
- $.innerHTML=h;
+ if(night&&v.rem>0&&p&&!['wait','reveal','cont'].includes(p.kind))h='<div class="act-timer" id="actTimer">'+ic('clock')+'<span>زمان عمل نقش</span><b id="actRem">'+faNum(Math.ceil(v.rem/1000))+' ثانیه</b></div>'+h;
+ $.innerHTML=(v.me&&v.phase!='lobby'&&v.phase!='end')?'<div class="game-screen">'+h+'</div>':h;
  const hb=document.getElementById('hb');if(hb){const r=RM[cur.role]||RM.cit,on=()=>{ri.textContent=r[0];rn.textContent=cur.rn||r[1];rd.textContent=r[2]},off=()=>{ri.textContent='❓';rn.textContent='• • •';rd.textContent=''};
   ['touchstart','mousedown'].forEach(x=>hb.addEventListener(x,ev=>{ev.preventDefault();on()}));['touchend','touchcancel','mouseup','mouseleave'].forEach(x=>hb.addEventListener(x,off))}
  pz.style.display=v.paused?'flex':'none';pz.innerHTML=v.paused?'⏸ بازی متوقف شد'+(me.host?'<button class="big" onclick="act({a:\'resume\'})">ادامه بازی ▶</button>':''):'';
   hcf.innerHTML=IC.gear;hcf.style.display=me&&me.host?'flex':'none';
   if(ov.dataset.hp&&ov.style.display=='block'&&!ov.dataset.gs)hostPanel();buzz(v);speak(v.say)}
 let lastBuzz='';function buzz(v){if(v.local||!v.me)return;const mine=v.phase=='day'&&v.sp&&v.sp.cur==v.me.id,p=v.prompt,k=mine?'turn'+v.sp.cur+v.night:(p&&p.kind!='wait'&&p.kind!='reveal'?JSON.stringify(p)+v.phase:'');if(k&&k!=lastBuzz){try{navigator.vibrate&&navigator.vibrate([200,100,200])}catch(x){}}lastBuzz=k}
-setInterval(()=>{if(V&&V.rem){const ms=Math.max(0,(V.paused?V.rem:V.rem-(Date.now()-V.t0))),s=Math.round(ms/1000);tm.textContent=Math.floor(s/60)+':'+String(s%60).padStart(2,'0');const rt=document.getElementById('ringTimer'),rn=document.getElementById('ringNum');if(rt){const total=Math.max(1000,Math.round((V.speakSec||30)*1000));rt.style.setProperty('--pct',Math.min(100,ms/total*100).toFixed(1)+'%');rt.classList.toggle('low',ms>0&&ms<6000)}if(rn)rn.textContent=faNum(Math.ceil(ms/1000))}},500);
+setInterval(()=>{if(V&&V.rem){const ms=Math.max(0,(V.paused?V.rem:V.rem-(Date.now()-V.t0))),s=Math.round(ms/1000);tm.textContent=Math.floor(s/60)+':'+String(s%60).padStart(2,'0');const rt=document.getElementById('ringTimer'),rn=document.getElementById('ringNum');if(rt){const total=Math.max(1000,Math.round((V.speakSec||30)*1000));rt.style.setProperty('--pct',Math.min(100,ms/total*100).toFixed(1)+'%');rt.classList.toggle('low',ms>0&&ms<6000)}if(rn)rn.textContent=faNum(Math.ceil(ms/1000));const ar=document.getElementById('actRem'),at=document.getElementById('actTimer');if(ar)ar.textContent=faNum(Math.ceil(ms/1000))+' ثانیه';if(at)at.classList.toggle('low',ms>0&&ms<6000)}},500);
 let joining=false;
 const waitLobby=ms=>new Promise(res=>{const t0=Date.now();const iv=setInterval(()=>{if(V&&V.me){clearInterval(iv);res(true)}else if(Date.now()-t0>ms){clearInterval(iv);res(false)}},150)});
 async function join(){unlock();const el=document.getElementById('nm'),btn=document.getElementById('jb');

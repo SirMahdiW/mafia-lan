@@ -102,8 +102,14 @@ class Engine(
     @Volatile private var endDay = false
     @Volatile private var speakMs = dayMs
     @Volatile var chalUsed = HashSet<Int>()
-    @Volatile var chalResumeId: Int? = null
-    @Volatile var chalResumeAt: Long = 0L
+    @Volatile var chalReq: M? = null
+    @Volatile var chalAnswer: String? = null
+    @Volatile var chalLatch: CountDownLatch? = null
+    @Volatile private var chalCarryId: Int? = null
+    @Volatile private var chalCarryMs: Long = 0L
+    @Volatile private var chalReturnId: Int? = null
+    @Volatile private var chalReturnMs: Long = 0L
+    @Volatile private var stopGame = false
     private var dayNo = 0
     @Volatile private var local = false
     @Volatile private var localToken: String? = null
@@ -179,7 +185,9 @@ class Engine(
         }
         val roles = rs ?: return false
         blockedIds.clear(); mason.clear(); masonDeath = false
-        chalUsed.clear(); chalResumeId = null; chalResumeAt = 0L
+        chalUsed.clear(); chalReq = null; chalAnswer = null; chalLatch = null
+        chalCarryId = null; chalCarryMs = 0L; chalReturnId = null; chalReturnMs = 0L
+        stopGame = false
         saveActor = null; bgActor = null; lecActor = null; natActor = null; shaActor = null
         manActor = null; bsActor = null; hamActor = null; vakActor = null
         bsTarget = null; hamPick = null; hamKill = false; vakilClient = null
@@ -223,16 +231,21 @@ class Engine(
     }
 
     private fun push() = onChange()
+    private fun waitMs(ms: Long) {
+        var left = (ms * speed).toLong()
+        while (left > 0) { if (stopGame) return; val c = minOf(100L, left); Thread.sleep(c); if (!paused) left -= c }
+    }
+
     private fun nap(ms: Long) {
         if (manual) return
-        var left = (ms * speed).toLong()
-        while (left > 0) { val c = minOf(100L, left); Thread.sleep(c); if (!paused) left -= c }
+        waitMs(ms)
     }
 
     private fun awaitL(latch: CountDownLatch, ms: Long) {
         if (ms <= 0) { latch.await(); return }
         var last = System.currentTimeMillis()
         while (true) {
+            if (stopGame) return
             if (latch.await(100, TimeUnit.MILLISECONDS)) return
             val now = System.currentTimeMillis()
             if (paused) endsAt += now - last else if (now >= endsAt) return
@@ -256,7 +269,7 @@ class Engine(
         if (pd != null) for (id in pd.who) { val q = if (id == 0) ctl else byId(id); if (q != null) prompts[id.toString()] = pd.vf(q) }
         return Json.write(mapOf(
             "local" to true, "voice" to voice, "manual" to manual, "defense" to defense, "phase" to phase, "say" to saying, "night" to night, "winner" to winner, "log" to log.takeLast(5),
-            "chal" to chalUsed.toList(),
+            "chal" to chalUsed.toList(), "chalReq" to chalReq,
             "rem" to (if (endsAt > 0) maxOf(0L, endsAt - System.currentTimeMillis()) else 0L), "paused" to paused, "speakSec" to speakMs / 1000,
             "sp" to (if (phase == "day" || phase == "introday") mapOf("cur" to speaker, "q" to queue.toList(), "done" to spoken.toList()) else null),
             "players" to pl.map { mapOf("id" to it.id, "name" to it.name, "alive" to it.alive, "seen" to it.seen, "role" to it.role, "rn" to Roles.names[it.role], "m" to (if (Roles.isM(it.role)) 1 else 0)) },
@@ -274,7 +287,7 @@ class Engine(
             "phase" to phase, "say" to saying, "rem" to (if (endsAt > 0) maxOf(0L, endsAt - System.currentTimeMillis()) else 0L), "paused" to paused, "speakSec" to speakMs / 1000,
             "sp" to (if (phase == "day" || phase == "introday") mapOf("cur" to speaker, "q" to queue.toList(), "done" to spoken.toList()) else null), "night" to night, "winner" to winner,
             "log" to log.takeLast(5),
-            "chal" to chalUsed.toList(),
+            "chal" to chalUsed.toList(), "chalReq" to chalReq,
             "me" to me?.let { mapOf("id" to it.id, "name" to it.name, "role" to it.role, "rn" to Roles.names[it.role], "alive" to it.alive, "host" to it.host, "m" to (if (Roles.isM(it.role)) 1 else 0)) },
             "players" to pl.map { mapOf("id" to it.id, "name" to it.name, "alive" to it.alive, "seen" to it.seen, "rn" to (if (end) Roles.names[it.role] else null)) },
             "prompt" to (if (me != null && pd != null && pd.who.contains(me.id)) pd.vf(me) else null),
@@ -301,6 +314,7 @@ class Engine(
     }
 
     fun act(t: String?, m: M) {
+        var chalWait: CountDownLatch? = null
         synchronized(lock) {
             val me: P = (if (local && t != null && t == localToken) (byId(m["as"]) ?: ctl) else p(t)) ?: return
             val a = m["a"] as? String
@@ -322,30 +336,57 @@ class Engine(
                 endDay = true; turn?.countDown()
             } else if (a == "toggle" && me.host && local) {
                 byId(m["t"])?.let { it.alive = !it.alive }; push()
-            } else if (a == "reset" && me.host && phase == "end") {
+            } else if (a == "force" && me.host && phase != "lobby") {
+                chalReq = null; chalAnswer = null; chalLatch?.countDown()
+                pend?.latch.countDown(); turn?.countDown(); push()
+            } else if ((a == "elim" || a == "revive") && me.host && phase != "lobby") {
+                val target = byId(m["t"])
+                if (target != null) {
+                    target.alive = (a == "revive")
+                    if (!target.alive && pend?.who?.contains(target.id) == true) pend?.latch.countDown()
+                    push()
+                }
+            } else if (a == "reset" && me.host) {
+                stopGame = true
+                chalLatch?.countDown(); pend?.latch.countDown(); turn?.countDown()
                 paused = false; manual = false; voice = false; defense = false; local = false; localToken = null; silenced = null; pl.clear(); log.clear(); saying = null; winner = null; night = 1; pend = null; phase = "lobby"
-                onReset()
-            } else if (a == "chal" && phase == "day" && me.alive && me.id != speaker && !chalUsed.contains(me.id)) {
+                chalReq = null; chalAnswer = null; chalLatch = null; chalUsed.clear()
+                chalCarryId = null; chalCarryMs = 0L; chalReturnId = null; chalReturnMs = 0L
+                onReset(); push()
+            } else if (a == "chalAns" && phase == "day" && chalReq != null && chalAnswer == null &&
+                (chalReq!!["to"] as? List<*>)?.contains(me.id) == true) {
+                val req = chalReq!!
+                val rid = (req["id"] as? Number)?.toInt() ?: -1
+                val d = (m["d"] as? String) ?: ""
+                if ((d == "before" || d == "after") && rid > 0 && rid != speaker) {
+                    val left = maxOf(1000L, endsAt - System.currentTimeMillis())
+                    chalAnswer = d
+                    chalReq = mapOf("id" to rid, "by" to (req["by"] ?: ""), "to" to (req["to"] ?: emptyList<Int>()),
+                        "at" to (req["at"] ?: 0L), "d" to d)
+                    if (d == "before") {
+                        chalCarryId = rid; chalCarryMs = left
+                        chalReturnId = speaker; chalReturnMs = left
+                        turn?.countDown()
+                        queue.add(0, rid)
+                    } else {
+                        queue.add(0, rid)
+                    }
+                    chalLatch?.countDown()
+                    push()
+                }
+            } else if (a == "chal" && phase == "day" && me.alive && me.id != speaker &&
+                !chalUsed.contains(me.id) && chalReq == null) {
                 chalUsed.add(me.id)
                 val rid = me.id
                 val spId = speaker
                 val hostId = pl.firstOrNull { it.host && it.alive }?.id ?: -1
                 val targets = if (hostId > 0 && hostId != spId) listOf(spId, hostId) else listOf(spId)
-                var answered = false
-                ask(targets, { _ -> mapOf("kind" to "chal", "id" to rid, "by" to me.name) },
-                    { q, mm ->
-                        if (answered) true else {
-                            answered = true
-                            val d = (mm["d"] as? String) ?: ""
-                            if (d == "before") {
-                                turn?.countDown()
-                                queue.add(0, rid)
-                                chalResumeId = spId
-                                chalResumeAt = endsAt
-                            } else { queue.add(0, rid) }
-                            true
-                        }
-                    }, if (manual) 0L else 30000L)
+                val latch = CountDownLatch(1)
+                chalAnswer = null
+                chalLatch = latch
+                chalReq = mapOf("id" to rid, "by" to me.name, "to" to targets, "at" to System.currentTimeMillis())
+                chalWait = latch
+                push()
             } else {
                 val pd = pend
                 if (pd != null && pd.who.contains(me.id)) {
@@ -354,6 +395,15 @@ class Engine(
             }
             Unit
         }
+        chalWait?.let { latch ->
+            latch.await(30000, TimeUnit.MILLISECONDS)
+            synchronized(lock) {
+                if (chalReq?.get("d") == null) chalReq = null
+                chalAnswer = null
+                chalLatch = null
+                push()
+            }
+        }
     }
 
     private fun ask(who: List<Int>, vf: (P) -> M, hd: (P, M) -> Boolean, ms: Long) {
@@ -361,7 +411,7 @@ class Engine(
         synchronized(lock) { pend = pd; endsAt = if (ms > 0) System.currentTimeMillis() + ms else 0 }
         push()
         awaitL(pd.latch, ms)
-        synchronized(lock) { pend = null; endsAt = 0 }
+        synchronized(lock) { if (pend === pd) pend = null; endsAt = 0 }
         push()
     }
 
@@ -373,12 +423,15 @@ class Engine(
         if (wait) { if (manual) askCont(t) else nap(1800 + t.length * 70L) }
     }
 
+    private fun roleWake(k: Int, text: String) { say(k, text, false); waitMs(1200) }
+    private fun roleSleep(k: Int, text: String) { say(k, text, false); waitMs(1200) }
+
     private fun wakeRole(kw: Int, ks: Int, name: String, who: List<P>, vf: (P) -> M, hd: (P, M) -> Boolean, ms: Long) {
-        say(kw, "$name بیدار شود.")
-        if (who.isEmpty()) { if (manual) askCont("(این نقش در بازی نیست یا مرده است؛ برای پنهان‌ماندن چند لحظه صبر کن و بعد ادامه بده)") else nap(6000 + (Math.random() * 3000).toLong()) }
-        else ask(who.map { it.id }, vf, hd, if (manual) 0L else ms)
-        say(ks, "$name بخوابد.")
-        nap(5000)
+        roleWake(kw, "$name بیدار شود.")
+        if (who.isEmpty()) waitMs(6000 + (Math.random() * 3000).toLong())
+        else ask(who.map { it.id }, vf, hd, if (ms <= 0L) 30000L else ms)
+        say(ks, "$name بخوابد.", false)
+        waitMs(5000)
     }
 
     // نوستراداموس: فقط وقتی می‌برد که ساید پیش‌بینی‌شده‌اش برنده شده باشد (و زنده باشد)
@@ -413,7 +466,7 @@ class Engine(
                     { _ -> mapOf("kind" to "pick", "title" to "سه نفر آخر: با چه کسی دست می‌دهی؟", "skip" to 1,
                         "opts" to others.map { it.id }) },
                     { _, m2 -> val x = byId(m2["t"]); if (x != null && x.alive && x != sl) side = x.id; true },
-                    if (manual) 0L else voteMs)
+                    voteMs)
                 val sx = side?.let { byId(it) }
                 if (sx != null && (Roles.isM(sx.role) || sx.role == "joker")) return "شرلوک"
                 // دست ندادن درست → بررسی جک ادامه می‌یابد
@@ -439,6 +492,7 @@ class Engine(
         val ids = pl.map { it.id }
         var i = 0
         while (i < ids.size) {
+            if (stopGame) return
             val pid = ids[i]
             val q = byId(pid) ?: break
             synchronized(lock) { speaker = pid; turn = CountDownLatch(1); endsAt = System.currentTimeMillis() + 30000L }
@@ -466,7 +520,7 @@ class Engine(
         }
         // نوستراداموس: سه بازیکن را نشان می‌دهد، تعداد مافیا را می‌گیرد و سایدش را پیش‌بینی می‌کند
         for (n in pl.filter { it.role == "nostradamos" }) {
-            say(30, "نوستراداموس بیدار شود.")
+            roleWake(30, "نوستراداموس بیدار شود.")
             val picks = ArrayList<Int>()
             repeat(3) {
                 var p: Int? = null
@@ -474,25 +528,24 @@ class Engine(
                     { _ -> mapOf("kind" to "pick", "title" to "یکی از بازیکنان را انتخاب کن (${picks.size + 1}/3)",
                         "opts" to alive().filter { !picks.contains(it.id) }.map { it.id }) },
                     { _, m -> val x = byId(m["t"]); if (x != null && x.alive && !picks.contains(x.id)) { p = x.id; picks.add(x.id) }; true },
-                    if (manual) 0L else nightMs)
+                    nightMs)
                 if (p == null) { alive().firstOrNull { !picks.contains(it.id) }?.let { picks.add(it.id) } }
             }
             val mc = picks.count { id -> byId(id)?.let { Roles.isM(it.role) } == true }
-            ask(listOf(n.id), { _ -> mapOf("kind" to "info", "text" to "تعداد مافیا بین سه نفر: $mc") }, { _, _ -> true }, if (manual) 0L else nightMs)
+            ask(listOf(n.id), { _ -> mapOf("kind" to "info", "text" to "تعداد مافیا بین سه نفر: $mc") }, { _, _ -> true }, nightMs)
             if (mc >= 2) {
                 noSide = "m"
-                ask(listOf(n.id), { _ -> mapOf("kind" to "info", "text" to "با توجه به تعداد مافیا، باید با ساید مافیا وارد بازی شوی.") }, { _, _ -> true }, if (manual) 0L else nightMs)
+                ask(listOf(n.id), { _ -> mapOf("kind" to "info", "text" to "با توجه به تعداد مافیا، باید با ساید مافیا وارد بازی شوی.") }, { _, _ -> true }, nightMs)
             } else {
                 var s = ""
                 ask(listOf(n.id),
                     { _ -> mapOf("kind" to "pick", "title" to "کدام تیم برنده می‌شود؟", "opts" to listOf("شهروندان", "مافیا")) },
                     { _, m -> s = (m["t"] as? String) ?: ""; true },
-                    if (manual) 0L else nightMs)
+                    nightMs)
                 noSide = if (s == "مافیا") "m" else "c"
             }
             synchronized(lock) { log.add("نوستراداموس ساید ${if (noSide == "m") "مافیا" else "شهروندان"} را پیش‌بینی کرد.") }
-            say(31, "نوستراداموس بخوابد.")
-            nap(1200)
+            roleSleep(31, "نوستراداموس بخوابد.")
         }
         for ((r, kw, ks) in listOf(Triple("doctor", 10, 11), Triple("karagah", 12, 13), Triple("sniper", 14, 15), Triple("kalantar", 16, 17), Triple("arm", 18, 19), Triple("mohafez", 20, 21), Triple("angel", 22, 23), Triple("keshish", 24, 25), Triple("gun_smith", 26, 27), Triple("hamshhri_kein", 28, 29))) {
             val h = pl.filter { it.role == r }
@@ -532,20 +585,20 @@ class Engine(
 
         // ---- شرلوک: پیش از مافیا بیدار می‌شود و نقش یک بازیکن را حدس می‌زند ----
         for (sl in pl.filter { it.role == "sherlock" && it.alive }) {
-            say(32, "شرلوک بیدار شود.")
+            roleWake(32, "شرلوک بیدار شود.")
             var st: Int? = null
             var guess: String? = null
             ask(listOf(sl.id),
                 { _ -> mapOf("kind" to "pick", "title" to "نقش چه کسی را حدس می‌زنی؟", "skip" to 1,
                     "opts" to alive().filter { it != sl }.map { it.id }) },
                 { _, m -> val x = byId(m["t"]); if (x != null && x.alive && x != sl) { st = x.id; sl.uses = 1 }; true },
-                if (manual) 0L else nightMs)
+                nightMs)
             if (st != null) {
                 val opts = alive().mapNotNull { Roles.names[it.role] }.distinct()
                 ask(listOf(sl.id),
                     { _ -> mapOf("kind" to "pick", "title" to "نقش او چیست؟", "skip" to 1, "opts" to opts) },
                     { _, m -> guess = m["t"] as? String; true },
-                    if (manual) 0L else nightMs)
+                    nightMs)
                 val tg = byId(st)
                 val g = guess
                 if (tg != null && tg.alive && g != null && g == Roles.names[tg.role]) {
@@ -557,8 +610,7 @@ class Engine(
                     dawn.add("${tg.name} سلاخی شد.")
                 }
             }
-            say(33, "شرلوک بخوابد.")
-            nap(1200)
+            roleSleep(33, "شرلوک بخوابد.")
         }
 
         val mf = alive().filter { Roles.isM(it.role) }
@@ -570,13 +622,13 @@ class Engine(
         if (gm != null && gm.uses == 0 && (mf.size < initM || mf.size == 1)) {
             val cands = alive().filter { !Roles.isM(it.role) }
             if (cands.isNotEmpty()) {
-                say(34, "گودمن بیدار شود.")
+                roleWake(34, "گودمن بیدار شود.")
                 var pick: Int? = null
                 ask(listOf(gm.id),
                     { _ -> mapOf("kind" to "pick", "title" to "یک بازیکن را برای خریداری انتخاب کن (فقط شهروند ساده تبدیل می‌شود)",
                         "skip" to 1, "opts" to cands.map { it.id }) },
                     { _, m -> val x = byId(m["t"]); if (x != null && x.alive && !Roles.isM(x.role)) pick = x.id; true },
-                    if (manual) 0L else nightMs)
+                    nightMs)
                 val p = pick
                 val px = p?.let { byId(it) }
                 if (px != null && px.role == "cit") {
@@ -585,19 +637,18 @@ class Engine(
                     converted = true
                     ask(listOf(px.id),
                         { _ -> mapOf("kind" to "team", "team" to alive().filter { Roles.isM(it.role) }.map { listOf(it.name, Roles.names[it.role] ?: "") }) },
-                        { _, _ -> true }, if (manual) 0L else nightMs)
+                        { _, _ -> true }, nightMs)
                 } else if (px != null) {
                     // ضربدر: تبدیلی رخ نمی‌دهد و شلیک مافیا فقط همان شب می‌سوزد (بدون محرومیت دائمی)
                     converted = true
                     ask(listOf(gm.id),
                         { _ -> mapOf("kind" to "info", "text" to "ضربدر: انتخاب درست نبود. قابلیت خریداری از بین رفت و امشب شلیکی در کار نیست.") },
-                        { _, _ -> true }, if (manual) 0L else nightMs)
+                        { _, _ -> true }, nightMs)
                     ask(listOf(px.id),
                         { _ -> mapOf("kind" to "info", "text" to "گرداننده به تو علامت ضربدر نشان داد؛ انتخاب درستی نبود.") },
-                        { _, _ -> true }, if (manual) 0L else nightMs)
+                        { _, _ -> true }, nightMs)
                 }
-                say(35, "گودمن بخوابد.")
-                nap(1200)
+                roleSleep(35, "گودمن بخوابد.")
             }
         }
 
@@ -620,9 +671,9 @@ class Engine(
                 // حس ششم پدرخوانده (کتاب): به جای شلیک، نقش یک بازیکن را حدس می‌زند؛ در صورت درستی سلاخی می‌شود
                 var st: Int? = null
                 ask(listOf(raeps.id),
-                    { _ -> mapOf("kind" to "pick", "title" to "حس ششم: نقش چه کسی را حدس می‌زنی؟", "skip" to 1, "opts" to alive().map { it.id }) },
-                    { _, m -> val x = byId(m["t"]); if (x != null && x.alive) st = x.id; true },
-                    if (manual) 0L else nightMs)
+                    { q -> mapOf("kind" to "pick", "title" to "حس ششم: نقش چه کسی را حدس می‌زنی؟", "skip" to 1, "opts" to alive().filter { it != q }.map { it.id }) },
+                    { q, m -> val x = byId(m["t"]); if (x != null && x.alive && x != q) st = x.id; true },
+                    nightMs)
                 val stx = st
                 if (stx != null) {
                     var guess: String? = null
@@ -630,7 +681,7 @@ class Engine(
                     ask(listOf(raeps.id),
                         { _ -> mapOf("kind" to "pick", "title" to "نقش او چیست؟", "skip" to 1, "opts" to opts) },
                         { _, m -> guess = m["t"] as? String; true },
-                        if (manual) 0L else nightMs)
+                        nightMs)
                     val tg = byId(stx); val g2 = guess
                     if (tg != null && tg.alive && g2 != null && g2 == Roles.names[tg.role]) {
                         tg.alive = false; tg.slaughtered = true
@@ -660,10 +711,10 @@ class Engine(
 
         solo("matador", "ماتادور", 42, 43, { q -> pk("چه کسی را امشب بی‌اثر کنی؟", alive().filter { it != q && !Roles.isM(it.role) && it.id != q.lastT }.map { it.id }) },
             { q, m -> val x = byId(m["t"]); if (x != null && x.alive && x != q && !Roles.isM(x.role) && x.id != q.lastT && q.id !in blockedIds) { blockedIds.add(x.id); q.lastT = x.id; visit(q, x) }; true })
-        solo("natasha", "ناتاشا", 44, 45, { _ -> pk("چه کسی فردا ساکت باشد؟", alive().map { it.id }) },
-            { q, m -> val x = byId(m["t"]); if (x != null && x.alive) { silenced = x.id; natActor = q.id; visit(q, x) }; true })
-        solo("sharlatan", "شارلاتان", 46, 47, { q -> if (q.uses >= 2) inf("دو بار از توانایی‌ات استفاده کرده‌ای.") else pk("استعلام چه کسی برعکس شود؟", alive().map { it.id }) },
-            { q, m -> val x = byId(m["t"]); if (x != null && x.alive && q.uses < 2) {
+        solo("natasha", "ناتاشا", 44, 45, { q -> pk("چه کسی فردا ساکت باشد؟", alive().filter { it != q }.map { it.id }) },
+            { q, m -> val x = byId(m["t"]); if (x != null && x.alive && x != q) { silenced = x.id; natActor = q.id; visit(q, x) }; true })
+        solo("sharlatan", "شارلاتان", 46, 47, { q -> if (q.uses >= 2) inf("دو بار از توانایی‌ات استفاده کرده‌ای.") else pk("استعلام چه کسی برعکس شود؟", alive().filter { it != q }.map { it.id }) },
+            { q, m -> val x = byId(m["t"]); if (x != null && x.alive && x != q && q.uses < 2) {
                 // پدرخوانده همیشه منفی است؛ انتخاب شارلاتان روی او بی‌اثر است (فرصتش سوخت)
                 if (x.role != "raees_mafia") charl[x.id] = !looksMafia(x, charl)
                 shaActor = q.id; q.uses++; visit(q, x) }; true })
@@ -681,24 +732,23 @@ class Engine(
         var karT: Int? = null
         var karA: Int? = null
         solo("karagah", "کارآگاه", 12, 13,
-            { _ -> pk("از چه کسی استعلام می‌گیری؟", alive().filter { it.role != "" }.map { it.id }) },
-            { q, m -> val x = byId(m["t"]); if (x != null && x.alive) { karT = x.id; karA = q.id; visit(q, x) }; true })
+            { q -> pk("از چه کسی استعلام می‌گیری؟", alive().filter { it != q }.map { it.id }) },
+            { q, m -> val x = byId(m["t"]); if (x != null && x.alive && x != q) { karT = x.id; karA = q.id; visit(q, x) }; true })
 
         // پوآرو: فقط نقش‌های مستقل را شناسایی می‌کند
         for (pv in pl.filter { it.role == "karagah_vije" && it.alive }) {
-            say(36, "پوآرو بیدار شود.")
+            roleWake(36, "پوآرو بیدار شود.")
             var pt: Int? = null
             ask(listOf(pv.id),
                 { _ -> pk("از چه کسی استعلام مستقل بگیری؟", alive().filter { it != pv }.map { it.id }) },
                 { _, m -> val x = byId(m["t"]); if (x != null && x.alive && x != pv && pv.id !in blockedIds) { pt = x.id; visit(pv, x) }; true },
-                if (manual) 0L else nightMs)
+                nightMs)
             val px = pt?.let { byId(it) }
             if (px != null && pv.alive) {
                 val ans = if (px.role in INDEP) "نقش ${px.name}: ${Roles.names[px.role]}" else "${px.name} مستقل نیست."
-                ask(listOf(pv.id), { _ -> inf(ans) }, { _, _ -> true }, if (manual) 0L else nightMs)
+                ask(listOf(pv.id), { _ -> inf(ans) }, { _, _ -> true }, nightMs)
             }
-            say(37, "پوآرو بخوابد.")
-            nap(1200)
+            roleSleep(37, "پوآرو بخوابد.")
         }
 
         solo("sniper", "تیرانداز", 14, 15,
@@ -710,8 +760,8 @@ class Engine(
             { q, m -> val x = byId(m["t"]); if (x != null && x.alive && x != q && !Roles.isM(x.role)) { blockedIds.add(x.id); visit(q, x) }; true })
 
         // کشیش: اثر بلاک ماتادور/بلاکر و لالی ناتاشا را از سوژه برمی‌دارد
-        solo("keshish", "کشیش", 24, 25, { _ -> pk("چه کسی را پاک‌سازی کنی؟", alive().map { it.id }) },
-            { q, m -> val x = byId(m["t"]); if (x != null && x.alive && q.id !in blockedIds) {
+        solo("keshish", "کشیش", 24, 25, { q -> pk("چه کسی را پاک‌سازی کنی؟", alive().filter { it != q }.map { it.id }) },
+            { q, m -> val x = byId(m["t"]); if (x != null && x.alive && x != q && q.id !in blockedIds) {
                 val wasB = blockedIds.remove(x.id)
                 val wasS = silenced == x.id
                 if (wasS) silenced = null else if (!wasB) keshishBonus = x.id
@@ -729,7 +779,7 @@ class Engine(
                 val ans = if (karActor in blockedIds) false else looksMafia(kv, charl)
                 ask(listOf(karActor),
                     { _ -> mapOf("kind" to "result", "name" to kv.name, "m" to ans) },
-                    { _, _ -> true }, if (manual) 0L else nightMs)
+                    { _, _ -> true }, nightMs)
             }
         }
 
@@ -760,10 +810,10 @@ class Engine(
         if (mason.isNotEmpty() && pl.any { it.role == "freemason" && it.alive }) {
             val team = pl.filter { it.alive && (it.role == "freemason" || mason.contains(it.id)) }
             if (team.size > 1) {
-                say(64, "فراماسون‌ها بیدار شوند.")
+                roleWake(64, "فراماسون‌ها بیدار شوند.")
                 ask(team.map { it.id },
                     { _ -> mapOf("kind" to "team", "team" to team.map { listOf(it.name, if (it.role == "freemason") "فراماسون" else (Roles.names[it.role] ?: "")) }) },
-                    { _, _ -> true }, if (manual) 0L else nightMs)
+                    { _, _ -> true }, nightMs)
                 nap(1200)
             }
         }
@@ -780,7 +830,7 @@ class Engine(
             ask(listOf(jid),
                 { _ -> mapOf("kind" to "team", "team" to pl.filter { it.alive && (it.role == "freemason" || mason.contains(it.id)) }
                     .map { listOf(it.name, if (it.role == "freemason") "فراماسون" else (Roles.names[it.role] ?: "")) }) },
-                { _, _ -> true }, if (manual) 0L else nightMs)
+                { _, _ -> true }, nightMs)
         }
         solo("hamshhri_kein", "همشهری کین", 28, 29,
             { q -> if (q.uses >= 1) inf("این توانایی را یک‌بار مصرف کرده‌ای.")
@@ -792,12 +842,12 @@ class Engine(
         // نوع تفنگ را گیرنده نمی‌داند و بعد از شلیک اعلام می‌شود
         val gsm = pl.firstOrNull { it.role == "gun_smith" && it.alive }
         if (gsm != null) {
-            say(26, "تفنگدار بیدار شود.")
+            roleWake(26, "تفنگدار بیدار شود.")
             if (gsm.id in blockedIds) {
                 if (gsm.uses == 0) { gsm.uses = 1; synchronized(lock) { log.add("تفنگ جنگی به تفنگدار برگشت و سوخت؛ فرصت از دست رفت.") } }
-                ask(listOf(gsm.id), { _ -> inf("بلاک شده‌ای؛ نمی‌توانی تفنگ بدهی.") }, { _, _ -> true }, if (manual) 0L else nightMs)
+                ask(listOf(gsm.id), { _ -> inf("بلاک شده‌ای؛ نمی‌توانی تفنگ بدهی.") }, { _, _ -> true }, nightMs)
             } else if (gsm.uses >= 1) {
-                ask(listOf(gsm.id), { _ -> inf("تفنگ جنگی‌ات را سوزانده‌ای و دیگر فرصتی نداری.") }, { _, _ -> true }, if (manual) 0L else nightMs)
+                ask(listOf(gsm.id), { _ -> inf("تفنگ جنگی‌ات را سوزانده‌ای و دیگر فرصتی نداری.") }, { _, _ -> true }, nightMs)
             } else {
                 var given = 0
                 while (given < 2) {
@@ -807,7 +857,7 @@ class Engine(
                     ask(listOf(gsm.id),
                         { _ -> mapOf("kind" to "pick", "title" to "تفنگ را به چه کسی بدهی؟ (${given + 1}/2)", "skip" to 1, "opts" to cands.map { it.id }) },
                         { _, m -> val x = byId(m["t"]); if (x != null && x.alive && x != gsm) pick = x.id; true },
-                        if (manual) 0L else nightMs)
+                        nightMs)
                     val px = pick ?: break
                     val topts = ArrayList<String>()
                     if (gunTo == null) topts.add("تفنگ جنگی")
@@ -816,7 +866,7 @@ class Engine(
                     ask(listOf(gsm.id),
                         { _ -> mapOf("kind" to "pick", "title" to "نوع تفنگ؟", "opts" to topts) },
                         { _, m -> tsel = m["t"] as? String; true },
-                        if (manual) 0L else nightMs)
+                        nightMs)
                     when (tsel) {
                         "تفنگ جنگی" -> if (gunTo == null) { gunTo = px; visit(gsm, byId(px)!!) }
                         "تفنگ مشقی" -> { pracTo.add(px); visit(gsm, byId(px)!!) }
@@ -825,30 +875,28 @@ class Engine(
                     given++
                 }
             }
-            say(27, "تفنگدار بخوابد.")
-            nap(1200)
+            roleSleep(27, "تفنگدار بخوابد.")
         }
 
         // بمب‌گذار: یک‌بار صندلی بازیکنی را بمب می‌گذارد و رمز خنثی‌سازی را تعیین می‌کند
         for (b in pl.filter { it.role == "bomber" && it.alive && it.uses == 0 && it.id !in blockedIds && bombT == null }) {
-            say(38, "بمب‌گذار بیدار شود.")
+            roleWake(38, "بمب‌گذار بیدار شود.")
             var bt: Int? = null
             ask(listOf(b.id),
                 { _ -> mapOf("kind" to "pick", "title" to "صندلی چه کسی بمب بگذاری؟", "skip" to 1, "opts" to alive().filter { it != b }.map { it.id }) },
                 { _, m -> val x = byId(m["t"]); if (x != null && x.alive && x != b) bt = x.id; true },
-                if (manual) 0L else nightMs)
+                nightMs)
             val t = bt
             if (t != null) {
                 var code = ""
                 ask(listOf(b.id),
                     { _ -> mapOf("kind" to "pick", "title" to "رمز خنثی‌سازی (۱ تا ۴)", "opts" to listOf("1", "2", "3", "4")) },
                     { _, m -> code = (m["t"] as? String) ?: ""; true },
-                    if (manual) 0L else nightMs)
+                    nightMs)
                 val c = code.toIntOrNull()
                 if (c != null && c in 1..4) { bombT = t; bombCode = c; b.uses = 1 }
             }
-            say(39, "بمب‌گذار بخوابد.")
-            nap(1200)
+            roleSleep(39, "بمب‌گذار بخوابد.")
         }
 
         val dead = ArrayList<P>()
@@ -915,20 +963,19 @@ class Engine(
         if (ang != null) {
             val cands = dead.filter { it != ang && it.id != kalBy }
             if (cands.isNotEmpty()) {
-                say(22, "فرشتهٔ نجات بیدار شود.")
+                roleWake(22, "فرشتهٔ نجات بیدار شود.")
                 var ap: Int? = null
                 ask(listOf(ang.id),
                     { _ -> mapOf("kind" to "pick", "title" to "کدامیک از کشته‌های امشب را برگردانی؟", "skip" to 1, "opts" to cands.map { it.id }) },
                     { _, m -> val x = byId(m["t"]); if (x != null && x in cands) ap = x.id; true },
-                    if (manual) 0L else nightMs)
+                    nightMs)
                 val p = ap
                 if (p != null) {
                     val x = byId(p)!!
                     dead.remove(x); x.alive = true; ang.uses = 1
                     dawn.add("${x.name} توسط فرشتهٔ نجات زنده شد.")
                 }
-                say(23, "فرشتهٔ نجات بخوابد.")
-                nap(1200)
+                roleSleep(23, "فرشتهٔ نجات بخوابد.")
             }
         }
         // مرگ اعلام‌شدهٔ همشهری کین (شب بعد، بدون نجات)
@@ -986,16 +1033,26 @@ class Engine(
         if (manual) askCont("روز شد؛ همه چشم‌ها را باز کنید. (بعد از ادامه، نوبت صحبت‌ها شروع می‌شود)")
         push()
         while (true) {
+            if (stopGame) return
             val t = CountDownLatch(1)
             val sp = synchronized(lock) {
                 if (endDay || queue.isEmpty()) null
-                else { val x = byId(queue.removeAt(0)); speaker = x?.id ?: -1; turn = t; if (chalResumeId == x?.id) { endsAt = chalResumeAt; chalResumeId = null; chalResumeAt = 0L } else { endsAt = System.currentTimeMillis() + speakMs }; x }
+                else { val x = byId(queue.removeAt(0)); speaker = x?.id ?: -1; turn = t;
+                    if (chalCarryId == x?.id) { endsAt = System.currentTimeMillis() + chalCarryMs; chalCarryId = null; chalCarryMs = 0L }
+                    else endsAt = System.currentTimeMillis() + speakMs; x }
             }
             if (sp == null) break
             if (!sp.alive) continue
             push()
             awaitL(t, speakMs + if (sp.id == keshishBonus) speakMs else 0)
-            synchronized(lock) { spoken.add(sp.id); if (chalResumeId != null && chalResumeId != sp.id) queue.add(0, chalResumeId!!) }
+            synchronized(lock) {
+                spoken.add(sp.id)
+                if (chalReturnId != null && chalReturnId != sp.id) {
+                    queue.add(0, chalReturnId!!)
+                    chalCarryId = chalReturnId; chalCarryMs = chalReturnMs
+                    chalReturnId = null; chalReturnMs = 0L
+                }
+            }
         }
         synchronized(lock) { speaker = -1; endsAt = 0; phase = "vote" }
         keshishBonus = null
@@ -1020,7 +1077,7 @@ class Engine(
                         ask(listOf(mh.id),
                             { _ -> mapOf("kind" to "pick", "title" to "آیا برای نجات ${bx.name} فداکاری می‌کنی؟", "opts" to listOf("خیر", "بله")) },
                             { _, m -> sac = (m["t"] as? String) == "بله"; true },
-                            if (manual) 0L else voteMs)
+                            voteMs)
                         say(21, "محافظ بخوابد.")
                         nap(1200)
                         if (sac) guesser = mh
@@ -1031,7 +1088,7 @@ class Engine(
                     ask(listOf(g.id),
                         { _ -> mapOf("kind" to "pick", "title" to "رمز خنثی‌سازی بمب (۱ تا ۴) را حدس بزن", "opts" to listOf("1", "2", "3", "4")) },
                         { _, m -> code = (m["t"] as? String) ?: ""; true },
-                        if (manual) 0L else voteMs)
+                        voteMs)
                     if (code.toIntOrNull() == bombCode) defused = true
                     else exploded = g
                 }
@@ -1064,7 +1121,7 @@ class Engine(
                 ask(listOf(gh.id),
                     { _ -> mapOf("kind" to "pick", "title" to "به چه کسی شلیک می‌کنی؟", "opts" to alive().filter { it != gh }.map { it.id }) },
                     { _, m -> val x = byId(m["t"]); if (x != null && x.alive && x != gh) shootT = x.id; true },
-                    if (manual) 0L else voteMs)
+                    voteMs)
                 val s = shootT
                 if (s != null) {
                     val x = byId(s)!!
@@ -1087,7 +1144,7 @@ class Engine(
             ask(listOf(ph.id),
                 { _ -> mapOf("kind" to "pick", "title" to "به چه کسی شلیک می‌کنی؟", "opts" to alive().filter { it != ph }.map { it.id }) },
                 { _, m -> val x = byId(m["t"]); if (x != null && x.alive && x != ph) pt2 = x.id; true },
-                if (manual) 0L else voteMs)
+                voteMs)
             say(71, "نوع تفنگ: مشقی. شلیک تفنگ مشقی هیچ اثری نداشت.")
             val t2n = byId(pt2)?.name
             synchronized(lock) { log.add("${ph.name} با تفنگ مشقی شلیک کرد به ${t2n ?: "هیچ"}؛ اثری نداشت.") }
@@ -1107,7 +1164,7 @@ class Engine(
             ask(listOf(mr.id),
                 { _ -> mapOf("kind" to "pick", "title" to "خواب نیمروزی: رد کل رأی‌گیری یا خروج مستقیم یک متهم", "skip" to 1, "opts" to accused) },
                 { _, m -> val t = byId(m["t"]); if (t != null && t.alive) pick = t.id; true },
-                if (manual) 0L else voteMs)
+                voteMs)
             mr.uses = 1
             say(41, "شهردار بخوابد.")
             nap(1200)
@@ -1135,7 +1192,7 @@ class Engine(
                     ask(listOf(x.id),
                         { _ -> mapOf("kind" to "pick", "title" to "چه کسی را با خود می‌بری؟", "opts" to opts) },
                         { _, m -> val t = byId(m["t"]); if (t != null && t.alive) tk = t.id; true },
-                        if (manual) 0L else voteMs)
+                        voteMs)
                     val t = tk?.let { byId(it) }
                     if (t != null && t.alive) {
                         when {
@@ -1224,8 +1281,11 @@ class Engine(
 
     private fun run() {
         try {
-            reveal(); introDay(); intro(); day()
-            while (winner == null) { night(); if (winner != null) break; day() }
+            reveal(); if (stopGame) return
+            introDay(); if (stopGame) return
+            intro(); if (stopGame) return
+            day(); if (stopGame) return
+            while (winner == null && !stopGame) { night(); if (winner != null || stopGame) break; day() }
         } catch (e: Exception) { e.printStackTrace() }
     }
 }
