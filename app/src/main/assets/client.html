@@ -2748,7 +2748,8 @@ function maybePick(v){
   const key=''+v.phase+v.night+cur+(v.pick||0);
   const day=v.phase==='day'||v.phase==='introday';
   const mine=v.me.id===cur||(v.local&&v.me.host);
-  if(!day||cur<=0||!mine||key===pickKey||(v.chalReq&&!v.chalReq.d)){pk.classList.remove('on');return}
+  if(!day||cur<=0||!mine||(v.chalReq&&!v.chalReq.d)){pk.classList.remove('on');return}
+  if(key===pickKey)return;
   pickKey=key;
   const done=sp.done||[],opts=v.players.filter(x=>x.alive&&x.id!==cur&&!done.includes(x.id));
   pk.innerHTML='<div class="pick-card"><h2>چه کسی بعد از شما صحبت کند؟</h2><p class="mu c">گوینده: '+e(nm(cur))+'</p>'+
