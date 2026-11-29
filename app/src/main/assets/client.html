@@ -64,7 +64,6 @@ p{margin:4px 0}
 @keyframes mafPop{from{opacity:0;transform:scale(.92)}to{opacity:1;transform:scale(1)}}
 @keyframes mafHold{0%,100{box-shadow:0 0 30px rgba(229,9,32,.45),inset 0 2px 6px rgba(255,255,255,.35),inset 0 -4px 8px rgba(90,0,0,.55)}50{box-shadow:0 0 58px rgba(229,9,32,.75),inset 0 2px 6px rgba(255,255,255,.35),inset 0 -4px 8px rgba(90,0,0,.55)}}
 @keyframes mafPulseRed{0%,100{box-shadow:0 0 18px rgba(229,9,32,.35)}50{box-shadow:0 0 36px rgba(229,9,32,.6)}}
-*,*::before,*::after{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
 .clay{
   background:linear-gradient(180deg,rgba(32,35,49,.82),rgba(25,28,38,.94));
   -webkit-backdrop-filter:blur(16px);
@@ -133,7 +132,6 @@ input[type="checkbox"]{width:auto}
 .hero{width:210px;height:210px;margin:14px auto;border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:96px;background:radial-gradient(circle at 50% 35%,#33152a,#150a18);border:1px solid rgba(133,60,255,.35);box-shadow:0 0 60px rgba(133,60,255,.18),var(--shadow)}
 .pl{display:flex;align-items:center;gap:10px;padding:10px 14px;margin:8px 0;border-radius:var(--r-md);background:linear-gradient(180deg,#202331,#191c26);border:1px solid var(--line)}
 .pl b{flex:1}
-.z{text-align:center;margin:0 auto;min-height:38vh;display:flex;align-items:center;justify-content:center}
 .gd{display:flex;gap:14px;align-items:flex-start;margin:10px 0}
 .gimg{width:118px;height:118px;object-fit:contain;border-radius:18px;flex:none;background:radial-gradient(circle at 30% 25%,#3a2438,#170f1e);border:1px solid var(--line);box-shadow:0 10px 24px rgba(0,0,0,.5)}
 .gtxt{white-space:pre-wrap;line-height:2;font-size:15px}
@@ -191,6 +189,22 @@ body.nt .tg.on{background:rgba(229,9,32,.25);border-color:rgba(229,9,32,.45)}
 body.nt .tg.on:after{background:linear-gradient(145deg,#ff6b5e,#d61e2e)}
 #hb{width:170px;height:170px;border-radius:50%;padding:0;margin:16px auto 12px;display:flex;align-items:center;justify-content:center;font-size:15px;font-weight:700;border:none;background:radial-gradient(circle at 30% 28%,#ff6b5e,#8a0e1b);box-shadow:0 0 44px rgba(229,9,32,.5),inset 0 2px 6px rgba(255,255,255,.35),inset 0 -4px 8px rgba(90,0,0,.55);color:#fff}
 #hb:active{transform:scale(1.05)}
+/* mobile round table */
+.rt-wrap{width:100%;display:flex;justify-content:center;margin:10px 0 12px}
+.rt{position:relative;width:min(94vw,400px);aspect-ratio:1;border-radius:50%;border:2px solid rgba(133,60,255,.55);background:radial-gradient(circle at 50% 42%,rgba(133,60,255,.24),rgba(8,8,14,.96) 70%);box-shadow:0 0 34px rgba(133,60,255,.22),inset 0 0 36px rgba(0,0,0,.7)}
+.rt:before{content:"";position:absolute;left:50%;top:50%;width:54%;height:54%;transform:translate(-50%,-50%);border-radius:50%;border:1px dashed rgba(133,60,255,.4)}
+.rt-core{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);width:50%;text-align:center;line-height:1.4}
+.rt-core .rt-lab{font-size:11px;color:var(--lav)}
+.rt-core .rt-name{font-size:18px;font-weight:800;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.rt-seat{position:absolute;transform:translate(-50%,-50%);width:78px;min-height:78px;padding:6px 4px;border-radius:14px;background:linear-gradient(180deg,rgba(32,35,49,.96),rgba(20,22,30,.98));border:1px solid var(--line);display:flex;flex-direction:column;align-items:center;gap:3px;box-shadow:0 8px 18px rgba(0,0,0,.5)}
+.rt-seat .av{width:28px;height:28px;font-size:13px}
+.rt-seat b{font-size:12px;max-width:100%;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.rt-seat small{font-size:10px;color:var(--text2);line-height:1.25;text-align:center}
+.rt-seat.on{border-color:var(--red);box-shadow:0 0 0 2px rgba(229,9,32,.3),0 0 24px rgba(229,9,32,.45)}
+.rt-seat.dead{opacity:.42;text-decoration:line-through}
+.rt-seat.chd{background:linear-gradient(180deg,rgba(133,60,255,.3),rgba(20,22,30,.98))}
+.rt-seat[data-jump]{cursor:pointer}
+.chal{background:linear-gradient(135deg,#853cff,#4c2bb8) !important;border-color:rgba(180,154,255,.5) !important;box-shadow:0 10px 24px rgba(133,60,255,.35) !important;font-weight:700 !important}
 
 </style></head><body><div id="app"></div><div id="tm"></div><div id="sb"></div><div id="ov"></div><button id="gv" onclick="godView()">👁️</button><div id="pz"></div><button id="pb" onclick="act({a:'pause'})">⏸</button>
 <script>
@@ -2611,10 +2625,24 @@ function render(){const v=V||{phase:'lobby',me:null,players:[],log:[],say:null,r
  else if(v.phase=='introday'){const s=v.sp||{cur:-1,q:[],done:[]};h=`<header class="scr-head"><h1>معرفی نام</h1><span class="badge">${v.players.length} بازیکن</span></header>`+v.players.map(x=>`<div class="clay pl ${x.alive?'':'x'} ${x.id==s.cur?'m':''}" style="cursor:default"><b>${e(x.name)}</b><span class="mu">${(s.done||[]).includes(x.id)?'✅':(x.id==s.cur?'در حال صحبت':'منتظر ')}${(RM[x.role]||RM.cit)[0]} ${x.rn||''}</span></div>`).join('')+`<p class="mu c">زمان باقی‌مانده: ${Math.max(0,Math.round((v.rem||0)/1000))} ثانیه.</p>`}
 
  else if(night)h=`<div class="z mu">${me.alive?'همه خوابیده‌اند…':'شما از بازی خارج شده‌اید.'}</div>`;
- else if(v.phase=='day'){const s=v.sp||{cur:-1,q:[],done:[]},mine=s.cur==me.id,ml=mine||me.host;
-   h=`<header class="scr-head"><h1>${v.defense?'دفاعیه':'روز '+v.night}</h1>${v.defense?'':'<span class="badge">شب گذشته</span>'}</header>`+v.log.slice(-2).map(l=>`<div class="clay blk">${e(l)}</div>`).join('')+(s.cur>0?`<div class="clay card ${mine?'m':''}"><p class="mu">${mine?'نوبت توست!':'در حال صحبت'}</p><h1>${e(nm(s.cur))}</h1></div>`:'')+
-   `<div style="position:relative;width:min(92vw,360px);height:min(92vw,360px);border-radius:50%;border:3px solid #7b5cd6;background:radial-gradient(circle at 50% 45%,rgba(123,92,214,.30),rgba(10,8,16,.92) 68%);box-shadow:0 0 42px rgba(123,92,214,.28),inset 0 0 30px rgba(0,0,0,.6);margin:8px auto;display:flex;align-items:center;justify-content:center"><div style="position:absolute;left:50%;top:50%;width:58%;height:58%;border-radius:50%;border:2px dashed rgba(123,92,214,.45)"></div>${v.players.map((x,i)=>{const ang=(-90+360*i/v.players.length)*Math.PI/180;const cc=Math.cos(ang);const ss=Math.sin(ang);return `<div class="clay pl ${x.alive?'':'x'} ${x.id==s.cur?'m':''}" style="position:absolute;left:${(50+cc*42).toFixed(2)}%;top:${(50+ss*42).toFixed(2)}%;transform:translate(-50%,-50%)"><b>${e(x.name)}</b><span class="mu">${x.id==s.cur?'صحبت می‌کند':'منتظر'} ${(RM[x.role]||RM.cit)[0]} ${x.rn||''}${(v.chal||[]).includes(x.id)?' ❌':' ✅'}</span></div>`}).join('')}</div>`+
-   (ml&&s.cur>0?'<button class="big" onclick="act({a:\'next\'})">تمام شد، نفر بعدی</button>':'')+(me.host?'<div class="g"><button onclick="act({a:\'add\'})">➕ ۱۵ ثانیه</button><button onclick="act({a:\'skip\'})">رفتن به رأی‌گیری</button></div><p class="mu c">برای جابه‌جایی نوبت، روی اسم نفرات بعدی بزنید.</p>':'')}
+  else if(v.phase=='day'){
+    const s=v.sp||{cur:-1,q:[],done:[]},mine=s.cur==me.id,ml=mine||me.host;
+    const used=v.chal||[],canChal=me.alive&&me.id!=s.cur&&!used.includes(me.id);
+    const seats=v.players.map((x,i)=>{
+      const ang=(-90+360*i/v.players.length)*Math.PI/180,cc=Math.cos(ang),ss=Math.sin(ang);
+      const cls='rt-seat'+(x.alive?'':' dead')+(x.id==s.cur?' on':'')+(used.includes(x.id)?' chd':'');
+      const jump=me.host&&x.alive&&x.id!=s.cur?' data-jump="1" onclick="act({a:\'jump\',t:'+x.id+'})"':'';
+      const st=x.id==s.cur?'🎙 صحبت':(x.alive?'منتظر':'مرده');
+      return '<div class="'+cls+'" style="left:'+(50+cc*40).toFixed(1)+'%;top:'+(50+ss*40).toFixed(1)+'%"'+jump+'>'+av(x.name)+'<b>'+e(x.name)+'</b><small>'+st+(used.includes(x.id)?' ⚔️':'')+'</small></div>';
+    }).join('');
+    h=`<header class="scr-head"><h1>${v.defense?'دفاعیه':'روز '+v.night}</h1>${v.defense?'':'<span class="badge">شب گذشته</span>'}</header>`+
+      v.log.slice(-2).map(l=>`<div class="clay blk">${e(l)}</div>`).join('')+
+      (s.cur>0?`<div class="clay card ${mine?'m':''}"><p class="mu">${mine?'نوبت توست!':'در حال صحبت'}</p><h1>${e(nm(s.cur))}</h1></div>`:'')+
+      `<div class="rt-wrap"><div class="rt"><div class="rt-core"><span class="rt-lab">میز گرد</span><div class="rt-name">${s.cur>0?e(nm(s.cur)):'—'}</div></div>${seats}</div></div>`+
+      (canChal?'<button class="chal" onclick="act({a:\'chal\'})">⚔️ چالش بده</button>':'')+
+      (ml&&s.cur>0?'<button class="big" onclick="act({a:\'next\'})">تمام شد، نفر بعدی</button>':'')+
+      (me.host?'<div class="g"><button onclick="act({a:\'add\'})">➕ ۱۵ ثانیه</button><button onclick="act({a:\'skip\'})">رفتن به رأی\u200cگیری</button></div><p class="mu c">برای جابه\u200cجایی نوبت روی اسم نفرات بزنید.</p>':'');
+  }
  else h=`<div class="z mu">${me.alive?'منتظر بقیه...':'شما از بازی خارج شده‌اید.'}</div>`;
  $.innerHTML=h;
  const hb=document.getElementById('hb');if(hb){const r=RM[cur.role]||RM.cit,on=()=>{ri.textContent=r[0];rn.textContent=cur.rn||r[1];rd.textContent=r[2]},off=()=>{ri.textContent='❓';rn.textContent='• • •';rd.textContent=''};
