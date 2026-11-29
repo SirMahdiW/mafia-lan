@@ -20,14 +20,14 @@
   padding-top:env(safe-area-inset-top,0px);
 }
 *,*::before,*::after{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
-html,body{margin:0;padding:0}
+html,body{margin:0;padding:0;direction:rtl}
 body{
   color:var(--text);font-family:Vazirmatn,Tahoma,ui-sans-serif,system-ui,sans-serif;
   line-height:1.7;background-color:var(--bg);background-attachment:fixed;
   background-image:radial-gradient(110% 70% at 50% -12%,rgba(160,0,255,.24),transparent 62%),radial-gradient(90% 60% at 50% 110%,rgba(217,154,54,.10),transparent 58%),linear-gradient(180deg,#0B0612,#08050D 70%);
   min-height:100dvh;overflow-x:hidden;-webkit-user-select:none;user-select:none;
 }
-#app{max-width:480px;margin:0 auto;padding:12px 12px calc(42px + env(safe-area-inset-bottom,0px));position:relative;z-index:1}
+#app{max-width:480px;margin:0 auto;padding:12px 12px calc(78px + env(safe-area-inset-bottom,0px));position:relative;z-index:1}
 h1,h2,h3{margin:6px 0;font-weight:800;line-height:1.45}
 h1{font-size:28px;animation:mafFade .35s var(--ease) both}
 h2{font-size:19px;margin:12px 0 8px;animation:mafFade .32s var(--ease) both}
@@ -119,41 +119,48 @@ input[type="checkbox"]{width:auto;min-height:0}
 .ico svg{width:100%;height:100%;display:block}
 
 /* gameplay header */
-.topbar{display:flex;align-items:center;justify-content:space-between;gap:8px;margin:2px 0 12px;padding:10px 12px;border-radius:var(--r-lg);background:linear-gradient(180deg,rgba(24,11,38,.94),rgba(10,6,17,.96));border:1px solid var(--line);box-shadow:var(--shadow),inset 0 1px 0 rgba(255,255,255,.06)}
+.topbar{position:relative;display:flex;align-items:center;justify-content:space-between;gap:8px;margin:2px 0 12px;padding:10px 12px;border-radius:var(--r-lg);background:linear-gradient(180deg,rgba(28,13,46,.96),rgba(9,5,15,.98));border:1px solid var(--line);box-shadow:var(--shadow),inset 0 1px 0 rgba(255,255,255,.08);overflow:hidden}
+.topbar:before{content:"";position:absolute;top:0;right:18px;left:18px;height:1px;background:linear-gradient(90deg,transparent,rgba(255,196,92,.75),transparent)}
 .top-title{display:flex;align-items:center;gap:9px;min-width:0}
 .top-title>.ico{width:27px;height:27px;color:var(--gold2);filter:drop-shadow(0 0 7px rgba(255,196,92,.5))}
-.top-title b{display:block;font-size:15px;line-height:1.3;white-space:nowrap}
+.top-title b{display:block;font-size:15px;line-height:1.3;white-space:nowrap;color:var(--gold2);text-shadow:0 0 12px rgba(255,196,92,.28)}
 .top-title small{display:block;color:var(--text2);font-size:11px;line-height:1.3;white-space:nowrap}
 .top-meta{display:flex;align-items:center;gap:9px;flex:none}
 .top-meta>span{display:flex;align-items:center;gap:4px;font-size:11px;color:var(--text2)}
 .top-meta>span .ico{width:15px;height:15px;color:var(--violet)}
 .top-meta em{font-style:normal;color:var(--violet);font-weight:800;text-shadow:0 0 10px rgba(213,44,255,.6)}
+.top-meta b{color:#fff;font-size:13px}
 .icon-btn{width:38px;min-height:38px;height:38px;padding:0;margin:0;border-radius:12px;background:rgba(160,0,255,.14);border:1px solid var(--line)}
 .icon-btn .ico{width:18px;height:18px;color:var(--violet)}
 
 /* circular table */
 .table-zone{width:100%;display:flex;justify-content:center;margin:6px 0 10px}
-.table-stage{position:relative;width:min(92vw,390px);aspect-ratio:1;border-radius:50%;--seat:clamp(48px,13vw,68px)}
-.table-stage[data-many="1"]{--seat:clamp(40px,10.5vw,56px)}
-.mafia-table{position:absolute;inset:12%;border-radius:50%;border:3px solid var(--gold2);background:radial-gradient(circle at 50% 42%,#1B1224,#08050D 72%);box-shadow:0 0 0 6px rgba(217,154,54,.10),0 0 38px rgba(160,0,255,.28),0 0 74px rgba(255,196,92,.16),inset 0 0 42px rgba(0,0,0,.9);overflow:hidden}
-.mafia-table:before{content:"";position:absolute;inset:4%;border-radius:50%;border:1px dashed rgba(255,196,92,.34)}
-.mafia-table:after{content:"";position:absolute;inset:0;border-radius:50%;opacity:.55;background:repeating-linear-gradient(118deg,transparent 0 22px,rgba(255,255,255,.035) 23px,transparent 25px),repeating-linear-gradient(38deg,transparent 0 46px,rgba(213,44,255,.045) 47px,transparent 50px)}
+.table-stage{position:relative;width:min(94vw,400px);aspect-ratio:1;border-radius:50%;--seat:clamp(56px,16vw,72px)}
+.table-stage[data-many="1"]{--seat:clamp(44px,12vw,58px)}
+.mafia-table{position:absolute;inset:8%;border-radius:50%;border:3px solid var(--gold2);background:radial-gradient(circle at 42% 32%,rgba(217,154,54,.09),transparent 32%),radial-gradient(circle at 62% 72%,rgba(213,44,255,.10),transparent 38%),conic-gradient(from 20deg,#0E0915,#1A1224 18%,#0B0712 36%,#20162C 55%,#09060E 78%,#160F20);box-shadow:0 0 0 5px rgba(217,154,54,.13),0 0 0 10px rgba(8,5,13,.72),0 0 42px rgba(160,0,255,.30),0 0 82px rgba(255,196,92,.16),inset 0 0 46px rgba(0,0,0,.94);overflow:hidden}
+.mafia-table:before{content:"";position:absolute;inset:4%;border-radius:50%;border:1px solid rgba(255,196,92,.28);box-shadow:inset 0 0 0 4px rgba(8,5,13,.5),inset 0 0 0 5px rgba(255,196,92,.12)}
+.mafia-table:after{content:"";position:absolute;inset:0;border-radius:50%;opacity:.62;background:repeating-linear-gradient(118deg,transparent 0 18px,rgba(255,255,255,.045) 19px,transparent 21px),repeating-linear-gradient(38deg,transparent 0 38px,rgba(213,44,255,.06) 39px,transparent 43px),radial-gradient(circle at 50% 50%,transparent 44%,rgba(255,196,92,.08) 62%,transparent 72%)}
 .table-core{position:absolute;left:50%;top:54%;transform:translate(-50%,-50%);text-align:center;z-index:2;line-height:1.25}
 .table-core .crest{width:46px;height:46px;margin:0 auto 4px;border-radius:14px;display:flex;align-items:center;justify-content:center;color:var(--gold2);border:1px solid var(--line-gold);background:rgba(217,154,54,.08);box-shadow:var(--glow-gold)}
 .table-core .crest svg{width:26px;height:26px}
 .table-core b{display:block;font-size:20px;letter-spacing:3px;color:var(--gold2);text-shadow:0 0 14px rgba(255,196,92,.45)}
 .table-core span{display:block;font-size:11px;color:var(--text2)}
-.ring-timer{position:absolute;left:50%;top:20%;transform:translate(-50%,-50%);width:74px;height:74px;border-radius:50%;padding:4px;z-index:3;background:conic-gradient(from -90deg,var(--violet) var(--pct,100%),rgba(255,255,255,.09) 0);box-shadow:0 0 22px rgba(213,44,255,.55),inset 0 0 10px rgba(0,0,0,.8);display:flex;flex-direction:column;align-items:center;justify-content:center}
+.ring-timer{position:absolute;left:50%;top:30%;transform:translate(-50%,-50%);width:74px;height:74px;border-radius:50%;padding:4px;z-index:3;background:conic-gradient(from -90deg,var(--violet) var(--pct,100%),rgba(255,255,255,.09) 0);box-shadow:0 0 22px rgba(213,44,255,.55),inset 0 0 10px rgba(0,0,0,.8);display:flex;flex-direction:column;align-items:center;justify-content:center}
 .ring-timer:before{content:"";position:absolute;inset:5px;border-radius:50%;background:#08050D;box-shadow:inset 0 0 12px rgba(0,0,0,.9)}
 .ring-timer span,.ring-timer small{position:relative;z-index:1}
 .ring-timer span{font-size:24px;font-weight:800;line-height:1}
 .ring-timer small{font-size:9px;color:var(--text2);line-height:1.1}
-.seat-node{position:absolute;left:calc(50% + var(--x));top:calc(50% + var(--y));transform:translate(-50%,-50%);width:var(--seat);min-height:var(--seat);padding:5px 3px;border-radius:14px;background:linear-gradient(180deg,rgba(30,17,46,.98),rgba(10,6,17,.98));border:1px solid var(--line);box-shadow:0 8px 18px rgba(0,0,0,.65);display:flex;flex-direction:column;align-items:center;gap:2px;z-index:4;text-align:center}
-.seat-node .av{width:26px;height:26px;font-size:12px}
-.seat-node b{font-size:11px;max-width:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;line-height:1.2}
-.seat-node small{font-size:9px;color:var(--text2);line-height:1.1;white-space:nowrap}
-.seat-node .mic{position:absolute;top:-5px;left:-5px;width:16px;height:16px;border-radius:50%;background:#0B0712;border:1px solid var(--line);display:flex;align-items:center;justify-content:center}
+.ring-timer.low{background:conic-gradient(from -90deg,var(--red) var(--pct,100%),rgba(255,255,255,.09) 0);box-shadow:0 0 26px rgba(255,59,85,.68),inset 0 0 10px rgba(0,0,0,.8)}
+.ring-timer.low span{color:#ff9aa8}
+.seat-node{position:absolute;left:calc(50% + var(--x));top:calc(50% + var(--y));transform:translate(-50%,-50%);width:var(--seat);min-height:var(--seat);padding:6px 3px 5px;border-radius:15px;background:linear-gradient(180deg,rgba(34,19,52,.99),rgba(9,5,15,.99));border:1px solid var(--line);box-shadow:0 10px 20px rgba(0,0,0,.72),inset 0 1px 0 rgba(255,255,255,.08);display:flex;flex-direction:column;align-items:center;gap:2px;z-index:4;text-align:center;transition:box-shadow .25s,border-color .25s,opacity .25s}
+.seat-node .av{width:28px;height:28px;font-size:13px}
+.seat-node b{font-size:12px;max-width:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;line-height:1.2}
+.seat-node small{font-size:10px;color:var(--text2);line-height:1.1;white-space:nowrap}
+.seat-node .mic{position:absolute;top:-5px;left:-5px;width:17px;height:17px;border-radius:50%;background:#08050D;border:1px solid rgba(57,231,95,.45);display:flex;align-items:center;justify-content:center;box-shadow:0 0 9px rgba(57,231,95,.25)}
 .seat-node .mic svg{width:10px;height:10px;color:var(--green)}
+.seat-node .mic.muted{border-color:var(--line);box-shadow:none}
+.seat-node .mic.muted svg{color:#6F647D}
+.seat-node .num{position:absolute;top:-7px;right:-6px;min-width:21px;height:21px;padding:0 3px;border-radius:7px;display:flex;align-items:center;justify-content:center;font-size:10px;font-weight:800;color:#fff;background:linear-gradient(135deg,#D52CFF,#6A00B8);border:1px solid rgba(255,255,255,.42);box-shadow:0 0 13px rgba(213,44,255,.6)}
 .seat-node.on{border-color:var(--violet);box-shadow:0 0 0 2px rgba(213,44,255,.32),0 0 26px rgba(213,44,255,.55);animation:mafGlow 2.6s ease-in-out infinite}
 .seat-node.on .av{background:linear-gradient(145deg,#D52CFF,#6A00B8);border-color:var(--violet)}
 .seat-node.dead{opacity:.36;filter:grayscale(.7)}
@@ -164,7 +171,7 @@ input[type="checkbox"]{width:auto;min-height:0}
 .seat-node[data-jump]:active{transform:translate(-50%,-50%) scale(.94)}
 
 .status-row{display:grid;grid-template-columns:1fr 1fr;gap:9px;margin:10px 0}
-.status-card{padding:9px 11px;border-radius:var(--r-md);background:rgba(16,8,25,.9);border:1px solid var(--line);display:flex;align-items:center;gap:8px;min-height:52px}
+.status-card{padding:10px 11px;border-radius:var(--r-md);background:linear-gradient(180deg,rgba(26,13,42,.94),rgba(9,5,15,.96));border:1px solid var(--line);display:flex;align-items:center;gap:8px;min-height:54px;box-shadow:inset 0 1px 0 rgba(255,255,255,.06),0 8px 20px rgba(0,0,0,.45)}
 .status-card .ico{width:19px;height:19px;color:var(--violet)}
 .status-card b{font-size:12px;display:block;line-height:1.25}
 .status-card small{font-size:10px;color:var(--text2);line-height:1.2;display:block}
@@ -192,6 +199,18 @@ input[type="checkbox"]{width:auto;min-height:0}
 
 /* fixed chrome */
 #tm{display:none}
+#gv,#pb{display:none !important}
+#hcf{position:fixed;bottom:calc(14px + env(safe-area-inset-bottom,0px));right:14px;width:54px;height:54px;min-height:54px;border-radius:17px;padding:0;margin:0;z-index:7;display:none;align-items:center;justify-content:center;background:linear-gradient(135deg,#A000FF,#30005C);border:1px solid rgba(213,44,255,.7);box-shadow:0 0 26px rgba(160,0,255,.5),inset 0 1px 0 rgba(255,255,255,.25)}
+#hcf .ico{width:24px;height:24px;color:#fff}
+.hp-grid{display:grid;grid-template-columns:1fr 1fr;gap:9px;margin:10px 0}
+.hp-grid button{min-height:50px;margin:0;font-size:13px}
+.hp-grid button.big{grid-column:1/-1}
+.hp-grid button.chal{grid-column:1/-1}
+.host-note{padding:10px 12px;border-radius:14px;background:rgba(16,8,25,.9);border:1px solid var(--line);margin:8px 0;font-size:12px;color:var(--text2)}
+.host-panel{max-width:480px;margin:0 auto}
+.host-panel .clay{margin:8px 0}
+.hp-badge{display:inline-block;padding:2px 9px;border-radius:999px;background:rgba(160,0,255,.2);border:1px solid var(--line);color:var(--violet);font-size:11px;font-weight:800;margin-bottom:6px}
+.prompt-shell{animation:mafPop .32s var(--ease) both}
 #sb{position:fixed;bottom:calc(8px + env(safe-area-inset-bottom,0px));left:0;right:0;text-align:center;color:var(--text2);padding:0 16px;pointer-events:none;z-index:6;font-size:12px;text-shadow:0 2px 8px #000}
 #pb{position:fixed;top:calc(10px + env(safe-area-inset-top,0px));left:14px;width:42px;height:42px;min-height:42px;border-radius:13px;padding:0;margin:0;z-index:5;display:none;background:rgba(160,0,255,.2);border:1px solid var(--line);box-shadow:var(--glow-purple)}
 #pb .ico{width:18px;height:18px;color:var(--violet)}
@@ -220,7 +239,7 @@ body.nt .tg{background:#0A0610;border-color:rgba(160,0,255,.18)}
 body.nt .tg:after{background:linear-gradient(145deg,#4A4258,#2A2434)}
 body.nt .tg.on{background:rgba(160,0,255,.3);border-color:rgba(213,44,255,.5)}
 body.nt .tg.on:after{background:linear-gradient(145deg,#E977FF,#A000FF)}
-</style></head><body><div id="app"></div><div id="tm"></div><div id="sb"></div><div id="ov"></div><button id="gv" onclick="godView()" aria-label="نمای گرداننده"></button><div id="pz"></div><button id="pb" onclick="act({a:'pause'})" aria-label="توقف بازی"></button>
+</style></head><body><div id="app"></div><div id="tm"></div><div id="sb"></div><div id="ov"></div><button id="hcf" onclick="hostPanel()" aria-label="کنترل میزبان"></button><div id="pz"></div><button id="pb" onclick="act({a:'pause'})" aria-label="توقف بازی"></button>
 <script>
 //---------------------------------------------------------------------
 //
@@ -2522,7 +2541,7 @@ var qrcode = function() {
 
 </script>
 <script>
-const gv=document.getElementById('gv'),pz=document.getElementById('pz'),pb=document.getElementById('pb'),$=document.getElementById('app'),sb=document.getElementById('sb'),tm=document.getElementById('tm'),ov=document.getElementById('ov');
+const pz=document.getElementById('pz'),pb=document.getElementById('pb'),hcf=document.getElementById('hcf'),$=document.getElementById('app'),sb=document.getElementById('sb'),tm=document.getElementById('tm'),ov=document.getElementById('ov');
 const ls=(k,v)=>{try{return v===undefined?localStorage.getItem(k):localStorage.setItem(k,v)}catch(x){}};
 const e=s=>String(s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
 
@@ -2549,20 +2568,21 @@ const IC={
 const ic=(k,c)=>'<i class="ico '+(c||'')+'">'+IC[k]+'</i>';
 function topBar(v,title,sub,dur){
   const s=faNum(Math.max(1,Math.round(dur||v.speakSec||30))),n=faNum(v.players.length);
-  return '<div class="topbar"><div class="top-title">'+ic('sun')+'<div><b>'+title+'</b><small>'+sub+'</small></div></div><div class="top-meta"><span>'+ic('clock')+'<em>'+s+' ثانیه</em></span><span>'+ic('users')+'<b>'+n+'</b></span><button class="icon-btn" onclick="rules()" aria-label="تنظیمات و قوانین">'+ic('gear')+'</button></div></div>';
+  return '<div class="topbar"><div class="top-title">'+ic('sun')+'<div><b>'+title+'</b><small>'+sub+'</small></div></div><div class="top-meta"><span>'+ic('clock')+'<em>'+s+' ثانیه</em></span><span>'+ic('users')+'<b>'+n+'</b></span><button class="icon-btn" onclick="host()" aria-label="تنظیمات و قوانین">'+ic('gear')+'</button></div></div>';
 }
 function tableHTML(v,s,opt){
   opt=opt||{};const cur=(s&&s.cur)||-1,used=v.chal||[],n=Math.max(1,v.players.length),host=!!(V&&V.me&&V.me.host);
   const rad=n<=8?42:(n<=12?40:37),total=Math.max(1000,Math.round((v.speakSec||30)*1000)),rem=Math.max(0,v.rem||0);
-  const pct=v.rem>0?Math.min(100,rem/total*100):100;
+  const pct=v.rem>0?Math.min(100,rem/total*100):100,low=rem>0&&rem<6000?' low':'';
   const seats=v.players.map((x,i)=>{
     const ang=(-90+360*i/n)*Math.PI/180,xx=(Math.cos(ang)*rad).toFixed(2),yy=(Math.sin(ang)*rad).toFixed(2);
     const cls='seat-node'+(x.alive?'':' dead')+(x.id==cur?' on':'')+(used.includes(x.id)?' used':'');
     const jump=opt.hostJump&&host&&x.alive&&x.id!=cur?' data-jump="1" onclick="act({a:\'jump\',t:'+x.id+'})"':'';
     const st=x.id==cur?'صحبت':(x.alive?(used.includes(x.id)?'چالش خورده':'منتظر'):'حذف');
-    return '<div class="'+cls+'" style="--x:'+xx+'%;--y:'+yy+'%"'+jump+'>'+(x.id==cur?'<span class="mic">'+IC.mic+'</span>':'')+av(x.name)+'<b>'+e(x.name)+'</b><small>'+st+'</small></div>';
+    const mic=x.alive?'<span class="mic'+(x.id==cur?'':' muted')+'">'+IC.mic+'</span>':'';
+    return '<div class="'+cls+'" style="--x:'+xx+'%;--y:'+yy+'%"'+jump+'><span class="num">'+faNum(i+1)+'</span>'+mic+av(x.name)+'<b>'+e(x.name)+'</b><small>'+st+'</small></div>';
   }).join('');
-  return '<div class="table-zone"><div class="table-stage" data-many="'+(n>10?1:0)+'"><div class="mafia-table"><div class="table-core"><div class="crest">'+IC.mask+'</div><b>MAFIA</b><span>مافیا لن</span></div></div><div class="ring-timer" id="ringTimer" style="--pct:'+pct.toFixed(1)+'%"><span id="ringNum">'+faNum(Math.ceil(rem/1000))+'</span><small>ثانیه</small></div>'+seats+'</div></div>';
+  return '<div class="table-zone"><div class="table-stage" data-many="'+(n>10?1:0)+'"><div class="mafia-table"><div class="table-core"><div class="crest">'+IC.mask+'</div><b>MAFIA</b><span>مافیا لن</span></div></div><div class="ring-timer'+low+'" id="ringTimer" style="--pct:'+pct.toFixed(1)+'%"><span id="ringNum">'+faNum(Math.ceil(rem/1000))+'</span><small>ثانیه</small></div>'+seats+'</div></div>';
 }
 
 const HQ=/[?&]host/.test(location.search);let V=null,tok=ls('mf_tok'),es=null,lastSay=0,MODE=null,LN=7,LSEL=null,TL={},cur={role:'cit',rn:''};
@@ -2600,13 +2620,15 @@ function cfgErr(n,c){if(c.total>n)return'تعداد نقش‌ها از تعدا�
 const post=(u,b)=>fetch(u,{method:'POST',body:JSON.stringify(b)}).then(async r=>{const t=await r.text();let d=null;try{d=JSON.parse(t)}catch(x){}
  if(!d||typeof d!=='object')return{err:'پاسخ نامعتبر از سرور'};if(!r.ok&&!d.err)d.err='خطای سرور ('+r.status+')';return d}).catch(()=>({err:'ارتباط با سرور برقرار نشد'}));
 const showErr=m=>{const el=document.getElementById('er');if(el)el.textContent=m};
-const act=m=>post('/act',{token:tok,m:(V&&V.local&&!m.a&&m.as===undefined)?Object.assign({as:V.actor},m):m});
+let CHAL_SENT=null;
+const postAct=m=>post('/act',{token:tok,m:(V&&V.local&&!m.a&&m.as===undefined)?Object.assign({as:V.actor},m):m});
+const act=m=>{if(m&&m.a==='chal'&&V&&V.me){CHAL_SENT={by:V.me.name,t:Date.now(),id:V.me.id};render()}return postAct(m)};
 const AU=new Audio(),unlock=()=>{try{AU.src='data:audio/wav;base64,UklGRiQAAABXQVZFZm10IBAAAAABAAEAESsAABErAAABAAgAZGF0YQAAAAA=';AU.play().catch(()=>{})}catch(x){}};
 function speak(s){if(!s||s.n==lastSay)return;lastSay=s.n;sb.textContent=s.t;if(ls('mf_mute')=='1'||(V&&V.local&&!V.voice))return;
  const tts=()=>{try{const v=speechSynthesis.getVoices().find(v=>v.lang.toLowerCase().startsWith('fa'));if(!v)return;const u=new SpeechSynthesisUtterance(s.t);u.voice=v;u.lang='fa-IR';u.rate=.8;u.pitch=.7;speechSynthesis.cancel();speechSynthesis.speak(u)}catch(x){}};
  if(!s.k)return tts();AU.onerror=tts;AU.src='/audio/'+String(s.k).padStart(2,'0')+'.mp3';AU.play().catch(tts)}
 let esSeq=0;
-function connect(){const t=tok||'',id=++esSeq;if(es)es.close();es=new EventSource('/events?t='+t);es.onmessage=m=>{if(id!==esSeq)return;V=JSON.parse(m.data);V.t0=Date.now();
+function connect(){const t=tok||'',id=++esSeq;if(es)es.close();es=new EventSource('/events?t='+t);es.onmessage=m=>{if(id!==esSeq)return;V=JSON.parse(m.data);V.t0=Date.now();if(CHAL_SENT&&(V.phase!=='day'||Date.now()-CHAL_SENT.t>35000))CHAL_SENT=null;
  if(V.local){V.me={id:0,name:'گرداننده',host:true,alive:true,role:'',rn:'',m:0};const ids=Object.keys(V.prompts||{});V.actor=ids.length?+ids[0]:null;V.prompt=ids.length?V.prompts[ids[0]]:null}
  else if(t&&!V.me){ls('mf_tok','');tok=null}
  render()};es.onerror=()=>{if(!V&&document.getElementById('er'))showErr('ارتباط با سرور قطع شد؛ دوباره تلاش کنید')}}
@@ -2614,12 +2636,48 @@ const nm=id=>(V.players.find(p=>p.id==id)||{}).name||'';
 const av=n=>`<span class="av">${e(((n||'?').match(/\d+$/)||[(n||'?')[0]])[0])}</span>`;
 function qrSvg(u){try{const q=qrcode(0,'M');q.addData(u);q.make();return q.createSvgTag({cellSize:4,margin:0,scalable:true})}catch(x){return ''}}
 const grid=o=>'<div class="g">'+o.map(id=>`<button class="nm" onclick="act({t:${id}})">${av(nm(id))}${e(nm(id))}</button>`).join('')+'</div>';function pickOpts(p){const o=p.opts||[];if(o.length&&typeof o[0]==='string')return '<div class="g">'+o.map(x=>'<button class="nm" onclick="act({t:\''+x+'\'})">'+e(x)+'</button>').join('')+'</div>';return grid(o)}
-function godView(){
-  if(!V||!(V.local||(V.me&&V.me.host)))return;
-  const hostMode=!!(V.me&&V.me.host)&&!V.local;
-  ov.dataset.gv=1;
-  const clk=q=>hostMode?'':` onclick="if(confirm('وضعیت ${e(q.name)} عوض شود؟'))act({a:'toggle',t:${q.id}})"`;
-  ov.innerHTML=`<div><h1>👁️ نمای گرداننده</h1><p class="mu">${hostMode?'نقش تمام بازیکنان را میبینید.':'برای زنده/مرده کردن دستی یک نفر روی اسمش بزنید.'}</p>`+V.players.map(q=>`<div class="clay pl ${q.alive?'':'x'}"${clk(q)}>${av(q.name)}<b>${e(q.name)}</b><span class="mu">${(RM[q.role]||RM.cit)[0]} ${q.rn||''}${q.alive?'':' (مرده)'}</span></div>`).join('')+`<button class="big" onclick="ov.style.display='none';delete ov.dataset.gv">بستن</button></div>`;
+
+function host(){
+  if(V&&V.me&&V.me.host)hostPanel();else rules();
+}
+function hostPanel(){
+  if(!V||!V.me||!V.me.host)return;
+  const v=V,s=v.sp||{cur:-1,q:[],done:[]},used=v.chal||[],p=v.prompt||{},n=v.players.length;
+  const b=(label,expr,cls)=>'<button class="'+(cls||'')+'" onclick="'+expr+';ov.style.display=\'none\';delete ov.dataset.hp">'+label+'</button>';
+  const acts=[];
+  if(v.phase=='lobby'){
+    acts.push(b(ic('bolt')+'شروع بازی',"hostSetup()",'big'));
+    acts.push(b(ic('users')+'انتخاب سناریو',"hostSetup()"));
+  }else if(v.phase=='end'){
+    acts.push(b(ic('bolt')+'بازی جدید',"act({a:'reset'})",'big'));
+  }else{
+    acts.push(v.paused?b('ادامه بازی ▶',"act({a:'resume'})",'big'):b('توقف بازی',"act({a:'pause'})"));
+    if(v.phase=='day'||v.phase=='introday')acts.push(b('نفر بعدی',"act({a:'next'})"));
+    if(v.phase=='day'){
+      acts.push(b('+ ۱۵ ثانیه',"act({a:'add'})"));
+      acts.push(b('رفتن به رأیگیری',"act({a:'skip'})"));
+      if(v.me.alive&&v.me.id!=s.cur&&!used.includes(v.me.id))acts.push(b(ic('bolt')+'چالش بده',"act({a:'chal'})",'chal'));
+    }
+    if(p.kind=='chal'){
+      acts.push(b('چالش قبل از من',"act({a:'chalAns',d:'before'})",'decide before'));
+      acts.push(b('چالش بعد از من',"act({a:'chalAns',d:'after'})",'decide after'));
+    }
+  }
+  acts.push(b(ic('book')+'قوانین بازی',"rules()"));
+  acts.push(b(ls('mf_mute')=='1'?'🔊 صدا روشن':'🔇 بدون صدا',"ls('mf_mute',ls('mf_mute')=='1'?'0':'1')"));
+  let seats='';
+  if(v.phase=='day'){
+    const others=v.players.filter(x=>x.alive&&x.id!=s.cur);
+    seats='<h2>جابهجایی نوبت</h2><div class="hp-grid">'+(others.length?others.map(x=>b(e(x.name),"act({a:'jump',t:"+x.id+"})")).join(''):'<div class="host-note">کسی برای جابهجایی نیست.</div>')+'</div>';
+  }
+  ov.dataset.hp=1;delete ov.dataset.gs;
+  ov.innerHTML='<div class="host-panel"><div class="hp-badge">کنترل کامل</div><h1>کنترل میزبان</h1><p class="mu c">همه کارها از همین پنل</p><div class="host-note">نقشها مخفی است؛ فقط کنترل بازی در اختیار شماست.</div><div class="hp-grid">'+acts.join('')+'</div>'+seats+'<button class="big" onclick="ov.style.display=\'none\';delete ov.dataset.hp">بستن</button></div>';
+  ov.style.display='block';
+}
+function hostSetup(){
+  if(!V||!V.me||!V.me.host)return;
+  ov.dataset.hp=1;ov.dataset.gs=1;
+  ov.innerHTML='<div class="host-panel"><h1>تنظیمات بازی</h1>'+setupPanel(V.players.length,"delete ov.dataset.gs;delete ov.dataset.hp;ov.style.display='none';act({a:'start',cfg:CFG})")+'<button class="big" onclick="delete ov.dataset.gs;hostPanel()">بازگشت به کنترل میزبان</button></div>';
   ov.style.display='block';
 }
 function rules(){ov.innerHTML=`<div><h1>شرح بازی</h1><div class="clay blk"><b>🎯 هدف</b><p class="mu">شهروندان مافیا را پیدا و با رأی حذف می‌کنند؛ مافیا شب‌ها شهر را کم می‌کند و وقتی برنده است که تعدادش به شهروندان برسد.</p></div>`+GR.map(g=>`<div class="clay blk"><b>${g[0]}</b>${g[1].map(k=>`<p><b>${RM[k][0]} ${RM[k][1]}</b><br><span class="mu">${RM[k][2]}</span>${REFMAP[k]?` <span class="lnk" onclick="guide('${k}')">📖 توضیح کامل نقش</span>`:''}</p>`).join('')}</div>`).join('')+`<div class="clay blk"><b>${RM.mafia[0]} ${RM.mafia[1]} و ${RM.cit[0]} ${RM.cit[1]}</b><p class="mu">${RM.cit[2]}</p></div><div class="clay blk"><b>🌙 شب</b><p class="mu">همه چشم‌ها را می‌بندند. صدا هر نقش را جدا بیدار می‌کند؛ او انتخاب می‌کند و دوباره می‌خوابد.</p><b>☀️ روز</b><p class="mu">هر نفر به نوبت صحبت می‌کند، سپس رأی‌گیری. بیشترین رأی حذف می‌شود.</p></div><button class="big" onclick="roleBook()">📖 کتاب نقش‌ها (توضیح کامل)</button><button class="big" onclick="guideBook()">📖 آموزش بازی</button><button class="big" onclick="ov.style.display='none'">بستن</button></div>`;ov.style.display='block'}
@@ -2694,8 +2752,8 @@ function render(){const v=V||{phase:'lobby',me:null,players:[],log:[],say:null,r
     h=topBar(v,'روز معارفه','قبل از شب معارفه')+
       '<div class="logline">هر نفر ' + faNum(Math.round(v.speakSec||30)) + ' ثانیه نام خودش را می گوید و سپس نفر بعدی صحبت می کند.</div>'+
       tableHTML(v,sp,{hostJump:false})+
-      '<div class="status-row"><div class="status-card">'+ic('users')+'<div><b>نفر '+(sp.cur>0?e(nm(sp.cur)):'—')+'</b><small>در حال معرفی</small></div></div><div class="status-card"><span class="dot"></span><div><b>میکروفون فعال است</b><small>اتصال محلی پایدار</small></div></div></div>'+
-      (me.host?'<div class="control-dock"><button onclick="act({a:\'next\'})">تمام شد، نفر بعدی</button><button onclick="godView()">'+ic('eye')+'نقشها</button></div>':'');
+      '<div class="status-row"><div class="status-card">'+ic('users')+'<div><b>نفر '+(sp.cur>0?e(nm(sp.cur)):'—')+'</b><small>در حال معرفی</small></div></div><div class="status-card"><span class="dot"></span><div><b>میکروفون فعال است</b><small>اتصال محلی پایدار</small></div></div></div>';
+
   }
 
   else if(night)h=topBar(v,'شب','همه چشمها بسته است')+tableHTML(v,v.sp||{},{hostJump:false})+'<div class="status-row"><div class="status-card"><span class="dot"></span><div><b>'+(me.alive?'همه خوابیدهاند...':'شما از بازی خارج شدهاید.')+'</b><small>منتظر اعلام نقشها</small></div></div><div class="status-card">'+ic('users')+'<div><b>'+faNum(n)+' بازیکن</b><small>در بازی</small></div></div></div>';
@@ -2706,10 +2764,10 @@ function render(){const v=V||{phase:'lobby',me:null,players:[],log:[],say:null,r
       (v.log.length?'<div class="logline">'+e(v.log[v.log.length-1])+'</div>':'')+
       tableHTML(v,sp,{hostJump:me.host})+
       '<div class="status-row"><div class="status-card">'+ic('mega')+'<div><b>چالش: '+(used.length?faNum(used.length)+' نفر استفاده کردند':'آماده')+'</b><small>'+(used.length?'به ترتیب نوبت اضافه میشود':'هر نفر فقط یک بار')+'</small></div></div><div class="status-card"><span class="dot"></span><div><b>میکروفون فعال است</b><small>گوینده: '+(sp.cur>0?e(nm(sp.cur)):'—')+'</small></div></div></div>'+
+      (CHAL_SENT&&!p?'<div class="req-card">'+ic('mega')+'<div><b>درخواست چالش ارسال شد</b><span>منتظر پاسخ گوینده...</span><small>فقط یک بار در هر بازی</small></div></div>':'')+
       '<div class="control-dock">'+
       (canChal?'<button class="chal" onclick="act({a:\'chal\'})">'+ic('bolt')+'چالش بده</button>':'')+
-      (ml&&sp.cur>0?'<button onclick="act({a:\'next\'})">تمام شد، نفر بعدی</button>':'')+
-      (me.host?'<button onclick="act({a:\'add\'})">+ ۱۵ ثانیه</button><button onclick="act({a:\'skip\'})">رفتن به رأیگیری</button><button onclick="godView()">'+ic('eye')+'نقشها</button>':'')+
+      (mine&&sp.cur>0?'<button onclick="act({a:\'next\'})">تمام شد، نفر بعدی</button>':'')+
       '</div>';
   }
  else h=`<div class="z mu">${me.alive?'منتظر بقیه...':'شما از بازی خارج شده‌اید.'}</div>`;
@@ -2717,10 +2775,10 @@ function render(){const v=V||{phase:'lobby',me:null,players:[],log:[],say:null,r
  const hb=document.getElementById('hb');if(hb){const r=RM[cur.role]||RM.cit,on=()=>{ri.textContent=r[0];rn.textContent=cur.rn||r[1];rd.textContent=r[2]},off=()=>{ri.textContent='❓';rn.textContent='• • •';rd.textContent=''};
   ['touchstart','mousedown'].forEach(x=>hb.addEventListener(x,ev=>{ev.preventDefault();on()}));['touchend','touchcancel','mouseup','mouseleave'].forEach(x=>hb.addEventListener(x,off))}
  pz.style.display=v.paused?'flex':'none';pz.innerHTML=v.paused?'⏸ بازی متوقف شد'+(me.host?'<button class="big" onclick="act({a:\'resume\'})">ادامه بازی ▶</button>':''):'';
- pb.innerHTML=IC.pause;gv.innerHTML=IC.eye;pb.style.display=me&&me.host&&['reveal','intro','night','day','vote'].includes(v.phase)&&!v.paused?'block':'none';
- gv.style.display=(v.local||(v.me&&v.me.host))&&!['lobby','end'].includes(v.phase)?'block':'none';if(ov.dataset.gv&&ov.style.display=='block')godView();buzz(v);speak(v.say)}
+  hcf.innerHTML=IC.gear;hcf.style.display=me&&me.host?'flex':'none';
+  if(ov.dataset.hp&&ov.style.display=='block'&&!ov.dataset.gs)hostPanel();buzz(v);speak(v.say)}
 let lastBuzz='';function buzz(v){if(v.local||!v.me)return;const mine=v.phase=='day'&&v.sp&&v.sp.cur==v.me.id,p=v.prompt,k=mine?'turn'+v.sp.cur+v.night:(p&&p.kind!='wait'&&p.kind!='reveal'?JSON.stringify(p)+v.phase:'');if(k&&k!=lastBuzz){try{navigator.vibrate&&navigator.vibrate([200,100,200])}catch(x){}}lastBuzz=k}
-setInterval(()=>{if(V&&V.rem){const ms=Math.max(0,(V.paused?V.rem:V.rem-(Date.now()-V.t0))),s=Math.round(ms/1000);tm.textContent=Math.floor(s/60)+':'+String(s%60).padStart(2,'0');const rt=document.getElementById('ringTimer'),rn=document.getElementById('ringNum');if(rt){const total=Math.max(1000,Math.round((V.speakSec||30)*1000));rt.style.setProperty('--pct',Math.min(100,ms/total*100).toFixed(1)+'%')}if(rn)rn.textContent=faNum(Math.ceil(ms/1000))}},500);
+setInterval(()=>{if(V&&V.rem){const ms=Math.max(0,(V.paused?V.rem:V.rem-(Date.now()-V.t0))),s=Math.round(ms/1000);tm.textContent=Math.floor(s/60)+':'+String(s%60).padStart(2,'0');const rt=document.getElementById('ringTimer'),rn=document.getElementById('ringNum');if(rt){const total=Math.max(1000,Math.round((V.speakSec||30)*1000));rt.style.setProperty('--pct',Math.min(100,ms/total*100).toFixed(1)+'%');rt.classList.toggle('low',ms>0&&ms<6000)}if(rn)rn.textContent=faNum(Math.ceil(ms/1000))}},500);
 let joining=false;
 const waitLobby=ms=>new Promise(res=>{const t0=Date.now();const iv=setInterval(()=>{if(V&&V.me){clearInterval(iv);res(true)}else if(Date.now()-t0>ms){clearInterval(iv);res(false)}},150)});
 async function join(){unlock();const el=document.getElementById('nm'),btn=document.getElementById('jb');
