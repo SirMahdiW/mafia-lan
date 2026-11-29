@@ -28,6 +28,7 @@ body{
   min-height:100dvh;overflow-x:hidden;-webkit-user-select:none;user-select:none;
 }
 #app{max-width:480px;min-height:100dvh;margin:0 auto;padding:12px 12px calc(78px + env(safe-area-inset-bottom,0px));position:relative;z-index:1;display:flex;flex-direction:column}
+body.ingame #app{padding-bottom:12px}
 h1,h2,h3{margin:6px 0;font-weight:800;line-height:1.45}
 h1{font-size:28px;animation:mafFade .35s var(--ease) both}
 h2{font-size:19px;margin:12px 0 8px;animation:mafFade .32s var(--ease) both}
@@ -172,7 +173,6 @@ input[type="checkbox"]{width:auto;min-height:0}
 .seat-node .mic svg{width:10px;height:10px;color:var(--green)}
 .seat-node .mic.muted{border-color:var(--line);box-shadow:none}
 .seat-node .mic.muted svg{color:#6F647D}
-.seat-node .num{position:absolute;top:50%;right:2px;transform:translateY(-50%);z-index:5;min-width:17px;height:17px;padding:0 2px;border-radius:6px;display:flex;align-items:center;justify-content:center;font-size:9px;font-weight:800;color:#fff;background:linear-gradient(135deg,#D52CFF,#6A00B8);border:1px solid rgba(255,255,255,.42);box-shadow:0 0 10px rgba(213,44,255,.65)}
 .seat-node.on{border-color:var(--violet);box-shadow:0 0 0 2px rgba(213,44,255,.32),0 0 26px rgba(213,44,255,.55);animation:mafGlow 2.6s ease-in-out infinite}
 .seat-node.on .av{background:linear-gradient(145deg,#D52CFF,#6A00B8);border-color:var(--violet)}
 .seat-node.dead{opacity:.36;filter:grayscale(.7)}
@@ -214,6 +214,7 @@ input[type="checkbox"]{width:auto;min-height:0}
 #gv,#pb{display:none !important}
 #hcf{position:fixed;bottom:calc(14px + env(safe-area-inset-bottom,0px));right:14px;width:54px;height:54px;min-height:54px;border-radius:17px;padding:0;margin:0;z-index:7;display:none;align-items:center;justify-content:center;background:linear-gradient(135deg,#A000FF,#30005C);border:1px solid rgba(213,44,255,.7);box-shadow:0 0 26px rgba(160,0,255,.5),inset 0 1px 0 rgba(255,255,255,.25)}
 #hcf .ico{width:24px;height:24px;color:#fff}
+body.ingame #hcf{bottom:calc(82px + env(safe-area-inset-bottom,0px))}
 .hp-grid{display:grid;grid-template-columns:1fr 1fr;gap:9px;margin:10px 0}
 .hp-grid button{min-height:50px;margin:0;font-size:13px}
 .hp-grid button.big{grid-column:1/-1}
@@ -2592,7 +2593,7 @@ function tableHTML(v,s,opt){
     const jump=opt.hostJump&&host&&x.alive&&x.id!=cur?' data-jump="1" onclick="act({a:\'jump\',t:'+x.id+'})"':'';
     const st=x.id==cur?'صحبت':(x.alive?(used.includes(x.id)?'چالش خورده':'منتظر'):'حذف');
     const mic=x.alive?'<span class="mic'+(x.id==cur?'':' muted')+'">'+IC.mic+'</span>':'';
-    return '<div class="'+cls+'" style="--x:'+xx+'%;--y:'+yy+'%"'+jump+'><span class="num">'+faNum(i+1)+'</span>'+mic+av(x.name)+'<b>'+e(x.name)+'</b><small>'+st+'</small></div>';
+    return '<div class="'+cls+'" style="--x:'+xx+'%;--y:'+yy+'%"'+jump+'>'+mic+av(faNum(x.id||i+1))+'<b>'+e(x.name)+'</b><small>'+st+'</small></div>';
   }).join('');
   return '<div class="table-zone"><div class="table-stage" data-many="'+(n>8?1:0)+'"><div class="mafia-table"><div class="table-core"><div class="crest">'+IC.mask+'</div><b>MAFIA</b><span>مافیا لن</span></div></div><div class="ring-timer'+low+'" id="ringTimer" style="--pct:'+pct.toFixed(1)+'%"><span id="ringNum">'+faNum(Math.ceil(rem/1000))+'</span><small>ثانیه</small></div>'+seats+'</div></div>';
 }
@@ -2789,7 +2790,7 @@ function render(){const v=V||{phase:'lobby',me:null,players:[],log:[],say:null,r
   }
  else h=`<div class="z mu">${me.alive?'منتظر بقیه...':'شما از بازی خارج شده‌اید.'}</div>`;
  if(night&&v.rem>0&&p&&!['wait','reveal','cont'].includes(p.kind))h='<div class="act-timer" id="actTimer">'+ic('clock')+'<span>زمان عمل نقش</span><b id="actRem">'+faNum(Math.ceil(v.rem/1000))+' ثانیه</b></div>'+h;
- $.innerHTML=(v.me&&v.phase!='lobby'&&v.phase!='end')?'<div class="game-screen">'+h+'</div>':h;
+ const playing=!!(v.me&&v.phase!='lobby'&&v.phase!='end');document.body.classList.toggle('ingame',playing);$.innerHTML=playing?'<div class="game-screen">'+h+'</div>':h;
  const hb=document.getElementById('hb');if(hb){const r=RM[cur.role]||RM.cit,on=()=>{ri.textContent=r[0];rn.textContent=cur.rn||r[1];rd.textContent=r[2]},off=()=>{ri.textContent='❓';rn.textContent='• • •';rd.textContent=''};
   ['touchstart','mousedown'].forEach(x=>hb.addEventListener(x,ev=>{ev.preventDefault();on()}));['touchend','touchcancel','mouseup','mouseleave'].forEach(x=>hb.addEventListener(x,off))}
  pz.style.display=v.paused?'flex':'none';pz.innerHTML=v.paused?'⏸ بازی متوقف شد'+(me.host?'<button class="big" onclick="act({a:\'resume\'})">ادامه بازی ▶</button>':''):'';
