@@ -113,7 +113,7 @@ class Engine(
     @Volatile private var stopGame = false
     private var dayNo = 0
     private var speakStart = 0   // تصادفی در هر بازی: اولین گوینده همیشه یک نفر نباشد
-    @Volatile private val awayTokens = HashSet<String>()  // اتصال بسته شده؛ قابل بازگشت با همان نام
+    private val awayTokens = HashSet<String>()  // اتصال بسته شده؛ قابل بازگشت با همان نام
     @Volatile var isActive: (String) -> Boolean = { false } // توسط سرور تنظیم می‌شود
     @Volatile private var local = false
     @Volatile private var localToken: String? = null
